@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+.jakarta {
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.caveat {
+  font-family: "Caveat", cursive;
+}
+.inter {
+  font-family: "Inter", sans-serif;
+}

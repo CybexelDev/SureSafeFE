@@ -16,6 +16,8 @@ import EnquiryDetails from "./Admin/Layouts/EnquiryDetails/EnquiryDetails";
 // import AdminProtectedRoute from "./Admin/Components/AdminProtectedRoute/AdminProtectedRoute";
 import Testmonials from "./Admin/Pages/Testmonials/Testmonials";
 import AdminProtectedRoute from "./Admin/Components/AdminProtectedRoute/AdminProtectRoute";
+import BrandCategories from "./Admin/Pages/BrandCategories/BrandCategories";
+import Inbox from "./Admin/Pages/Inbox/Inbox";
 
 function App() {
   return (
@@ -40,8 +42,10 @@ function App() {
           <Route path="/admin/dashboard" element={<Dashboard />} />
           <Route path="/admin/products" element={<Product />} />
           <Route path="/admin/enquiries" element={<Enquiries />} />
-          <Route path="/enquiryDetail/:id" element={<EnquiryDetails />} />
+          <Route path="admin/enquiryDetail/:id" element={<EnquiryDetails />} />
           <Route path="/admin/testimonials" element={<Testmonials />} />
+          <Route path="/admin/brands-categories" element={<BrandCategories/>} />
+            <Route path="/admin/inbox" element={<Inbox/>} />
         </Route>
       </Routes>
     </Router>

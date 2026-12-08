@@ -138,7 +138,7 @@ function EnquiriesContent() {
   // Open the separate details page; mark "new" enquiries as contacted when opened
   const open = (e) => {
     if (e.status === "new") setEnquiries(updateEnquiryStatus(e.id, "contacted"));
-    navigate(`/enquiryDetail/${e.id}`);
+    navigate(`admin/enquiryDetail/${e.id}`);
   };
 
   return (

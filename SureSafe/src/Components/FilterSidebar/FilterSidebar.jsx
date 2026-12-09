@@ -1,12 +1,13 @@
-// src/components/FilterSidebar.jsx
+
 import { SlidersHorizontal, X } from "lucide-react";
-import { FILTER_GROUPS } from "../../data1/Products";
+
 /**
  * Desktop (lg+): sticky sidebar.
  * Below lg: slide-in drawer controlled by `open` / `onClose`.
  */
 export default function FilterSidebar({
-  filters,
+  filters = {},
+  groups = [],
   open,
   onClose,
   onToggle,
@@ -27,7 +28,7 @@ export default function FilterSidebar({
 
       <aside
         aria-label="Product filters"
-        className={`fixed inset-y-0 left-0 pb-6 z-50 w-[85%] max-w-[320px] bg-white  shadow-xl transition-transform duration-200
+        className={`fixed inset-y-0 left-0 pb-6 z-50 w-[85%] max-w-[320px] bg-white shadow-xl transition-transform duration-200
           lg:sticky lg:top-4 lg:z-auto lg:max-h-auto lg:w-[325px] lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:self-start lg:rounded-[12px] lg:shadow-sm
           ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
@@ -37,6 +38,7 @@ export default function FilterSidebar({
             <SlidersHorizontal size={15} />
             Filter Products
           </h2>
+
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -45,6 +47,7 @@ export default function FilterSidebar({
             >
               Reset
             </button>
+
             <button
               type="button"
               onClick={onClose}
@@ -57,33 +60,49 @@ export default function FilterSidebar({
         </div>
 
         {/* Groups */}
-        {FILTER_GROUPS.map((group) => (
-          <fieldset key={group.key} className=" px-6 py-4">
+        {groups.map((group) => (
+          <fieldset key={group.key} className="px-6 py-4">
             <legend className="float-left mb-2 inter leading-5 w-full text-[14px] font-[600] uppercase tracking-[0.7px] text-[#1B1B25]">
               {group.label}
             </legend>
 
             <ul className="clear-both space-y-1">
-              {group.options.map((opt) => {
-                const id = `${group.key}-${opt}`;
-                return (
-                  <li key={opt}>
-                    <label
-                      htmlFor={id}
-                      className="flex cursor-pointer items-center inter gap-2 leading-5 text-[14px] text-[#4B4450]"
-                    >
-                      <input
-                        id={id}
-                        type="checkbox"
-                        checked={filters[group.key].includes(opt)}
-                        onChange={() => onToggle(group.key, opt)}
-                        className="h-4 w-4 rounded-[2.5px] border-[#767676] accent-[#4B0082]"
-                      />
-                      {opt}
-                    </label>
-                  </li>
-                );
-              })}
+              {(Array.isArray(group.options) ? group.options : []).map(
+                (opt) => {
+                  const optionValue =
+                    typeof opt === "object" && opt !== null
+                      ? opt.id
+                      : opt;
+
+                  const optionLabel =
+                    typeof opt === "object" && opt !== null
+                      ? opt.name
+                      : opt;
+
+                  const id = `${group.key}-${optionValue}`;
+                  const selectedValues = filters[group.key] || [];
+
+                  return (
+                    <li key={optionValue}>
+                      <label
+                        htmlFor={id}
+                        className="flex cursor-pointer items-center inter gap-2 leading-5 text-[14px] text-[#4B4450]"
+                      >
+                        <input
+                          id={id}
+                          type="checkbox"
+                          checked={selectedValues.includes(optionValue)}
+                          onChange={() =>
+                            onToggle(group.key, optionValue)
+                          }
+                          className="h-4 w-4 rounded-[2.5px] border-[#767676] accent-[#4B0082]"
+                        />
+                        {optionLabel}
+                      </label>
+                    </li>
+                  );
+                }
+              )}
             </ul>
           </fieldset>
         ))}
@@ -97,6 +116,7 @@ export default function FilterSidebar({
           >
             Apply Filters
           </button>
+
           <button
             type="button"
             onClick={onClear}

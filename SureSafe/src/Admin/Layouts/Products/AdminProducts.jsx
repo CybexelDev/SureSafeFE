@@ -1,6 +1,5 @@
 
-import { useState } from "react";
-import Sidebar from "../../Components/Sidebar/Sidebar";
+import { useState, useEffect } from "react";
 import {
   Plus,
   Search,
@@ -10,6 +9,16 @@ import {
   ImagePlus,
   Package,
 } from "lucide-react";
+import Sidebar from "../../Components/Sidebar/Sidebar";
+
+import {
+  getAllProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  getAllCategories,
+  getAllBrands,
+} from "../../../Api/adminApi";
 
 const BRASS = "#C9A04A";
 const INK = "#0D141B";
@@ -18,9 +27,11 @@ const FONT =
 
 const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
+const MIN_IMAGES = 3;
 const MAX_IMAGES = 3;
+const MAX_IMAGE_MB = 5;
 
-const GST_RATES = [0, 5, 12, 18, 28];
+const GST_RATES = [0, 5, 18];
 
 const PRODUCT_TYPES = [
   "ISI Certified",
@@ -34,178 +45,220 @@ const AVAILABILITY_OPTIONS = [
   "Ready To Dispatch",
 ];
 
-const SEED_PRODUCTS = [
-  {
-    id: 1,
-    name: "Vault Pro 450 Fire Safe",
-    sku: "VP-450",
-    productType: "ISI Certified",
-    availability: "In Stock",
-    category: "Fire-resistant",
-    brand: "Vault Pro",
-    price: 48500,
-    gst: 18,
-    stock: 12,
-    description:
-      "120-minute fire rating with dual-bolt locking and digital keypad.",
-    image: "",
-    images: [],
-    specs: [
-      { label: "Fire Rating", value: "120 minutes" },
-      { label: "Locking System", value: "Dual-bolt + Digital keypad" },
-      { label: "Weight", value: "85 kg" },
-      { label: "Certification", value: "UL Certified" },
-    ],
-  },
-  {
-    id: 2,
-    name: "Sentinel Biometric Safe",
-    sku: "SB-200",
-    productType: "EN Certified",
-    availability: "Ready To Dispatch",
-    category: "Biometric",
-    brand: "Yale",
-    price: 32900,
-    gst: 18,
-    stock: 8,
-    description:
-      "Fingerprint access for up to 20 users with emergency key override.",
-    image: "",
-    images: [],
-    specs: [],
-  },
-  {
-    id: 3,
-    name: "Heritage Jewellery Locker",
-    sku: "HJ-100",
-    productType: "Heavy Duty",
-    availability: "Bulk Order Only",
-    category: "Jewellery",
-    brand: "Godrej",
-    price: 21500,
-    gst: 18,
-    stock: 15,
-    description:
-      "Velvet-lined compartments with a concealed inner drawer.",
-    image: "",
-    images: [],
-    specs: [],
-  },
-  {
-    id: 4,
-    name: "Hotel Room Safe HR-20",
-    sku: "HR-20",
-    productType: "ISI Certified",
-    availability: "In Stock",
-    category: "Hospitality",
-    brand: "Honeywell",
-    price: 9800,
-    gst: 18,
-    stock: 40,
-    description:
-      "Compact laptop-size safe with master override and audit log.",
-    image: "",
-    images: [],
-    specs: [],
-  },
-  {
-    id: 5,
-    name: "Titan Cash Deposit Safe",
-    sku: "TC-500",
-    productType: "Heavy Duty",
-    availability: "Ready To Dispatch",
-    category: "Commercial",
-    brand: "Godrej",
-    price: 56000,
-    gst: 18,
-    stock: 5,
-    description:
-      "Drop-slot deposit safe with anti-fish protection for retail counters.",
-    image: "",
-    images: [],
-    specs: [],
-  },
-  {
-    id: 6,
-    name: "Concealed Wall Safe W-12",
-    sku: "WS-12",
-    productType: "EN Certified",
-    availability: "Bulk Order Only",
-    category: "Wall safe",
-    brand: "",
-    price: 14200,
-    gst: 18,
-    stock: 0,
-    description:
-      "Flush-fit wall safe with electronic lock and pry-resistant door.",
-    image: "",
-    images: [],
-    specs: [],
-  },
-];
-
-const CATEGORIES = [
-  "Fire-resistant",
-  "Biometric",
-  "Jewellery",
-  "Hospitality",
-  "Commercial",
-  "Wall safe",
-  "Other",
-];
-
-const BRANDS = [
-  "Godrej",
-  "Yale",
-  "Honeywell",
-  "Vault Pro",
-  "Other",
-];
-
-const EMPTY_SPEC = {
-  label: "",
-  value: "",
-};
+const EMPTY_SPEC = { label: "", value: "" };
 
 const EMPTY = {
+  id: null,
   name: "",
-  sku: "",
-  productType: PRODUCT_TYPES[0],
-  availability: AVAILABILITY_OPTIONS[0],
-  category: CATEGORIES[0],
+  category: "",
   brand: "",
   price: "",
   gst: 18,
-  stock: "",
+  stock: 0,
   description: "",
   image: "",
   images: [],
   specs: [{ ...EMPTY_SPEC }],
+  sku: "",
+  productType: "",
+  availability: "",
+  featured: false,
 };
+
+const mapProduct = (p) => ({
+  id: p._id,
+  name: p.label,
+  category: p.category?._id || p.category || "",
+  categoryName: p.category?.name || "",
+  brand: p.brand?._id || p.brand || "",
+  brandName: p.brand?.name || "",
+  price: p.priceWithoutGst,
+  gst: p.gstPercentage,
+  stock: p.stock ?? 0,
+  description: p.description || "",
+  image: p.images?.[0] || "",
+  images: p.images || [],
+  specs: (p.specifications || []).map((s) => ({
+    label: s.key,
+    value: s.value,
+  })),
+  sku: p.sku || "",
+  availability: p.availability || "",
+  productTypes: p.productTypes || [],
+  productType: p.productTypes?.[0] || "",
+  featured: p.featured ?? false,
+});
 
 const inp =
   "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#C9A04A] focus:ring-4 focus:ring-[#C9A04A]/15";
 
-// Existing images of a product
+const inpErr =
+  "w-full rounded-lg border border-red-400 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-100";
+
 const toImages = (p) =>
   (p.images?.length ? p.images : p.image ? [p.image] : []).slice(
     0,
     MAX_IMAGES
   );
 
-function ProductModal({ initial, onSave, onClose }) {
+/* ---------------- Validation ---------------- */
+
+const SKU_RE = /^[A-Za-z0-9][A-Za-z0-9\-_/]{2,29}$/;
+
+function validate(f) {
+  const e = {};
+
+  if (f.images.length < MIN_IMAGES) {
+    e.images = `Add exactly ${MIN_IMAGES} product images (${f.images.length} of ${MIN_IMAGES} added).`;
+  }
+
+  const name = f.name.trim();
+
+  if (!name) e.name = "Product name is required.";
+  else if (name.length < 3)
+    e.name = "Product name must be at least 3 characters.";
+  else if (name.length > 120)
+    e.name = "Product name must be 120 characters or less.";
+
+  if (!f.category) e.category = "Select a category.";
+  if (!f.brand) e.brand = "Select a brand.";
+
+  const sku = f.sku.trim();
+
+  if (!sku) e.sku = "SKU is required.";
+  else if (!SKU_RE.test(sku))
+    e.sku = "Use 3 to 30 letters, numbers, - _ or / (no spaces).";
+
+  if (!PRODUCT_TYPES.includes(f.productType))
+    e.productType = "Select a product type.";
+
+  if (!AVAILABILITY_OPTIONS.includes(f.availability))
+    e.availability = "Select availability.";
+
+  const price = String(f.price).trim();
+
+  if (price === "") e.price = "Price is required.";
+  else if (!/^\d+(\.\d{1,2})?$/.test(price))
+    e.price = "Enter a valid price (up to 2 decimals).";
+  else if (Number(price) <= 0)
+    e.price = "Price must be greater than 0.";
+  else if (Number(price) > 10000000)
+    e.price = "Price is too high.";
+
+  if (!GST_RATES.includes(Number(f.gst)))
+    e.gst = "Select a GST rate.";
+
+  const stock = String(f.stock).trim();
+
+  if (stock === "") e.stock = "Stock is required.";
+  else if (!/^\d+$/.test(stock))
+    e.stock = "Stock must be a whole number (0 or more).";
+  else if (Number(stock) > 1000000)
+    e.stock = "Stock is too high.";
+
+  const desc = f.description.trim();
+
+  if (!desc) e.description = "Description is required.";
+  else if (desc.length < 10)
+    e.description = "Description must be at least 10 characters.";
+  else if (desc.length > 1000)
+    e.description = "Description must be 1000 characters or less.";
+
+  const rows = {};
+  let complete = 0;
+
+  f.specs.forEach((s, i) => {
+    const l = s.label.trim();
+    const v = s.value.trim();
+
+    if (l && v) {
+      complete += 1;
+
+      if (l.length > 60)
+        rows[i] = { ...rows[i], label: "Max 60 characters." };
+
+      if (v.length > 120)
+        rows[i] = { ...rows[i], value: "Max 120 characters." };
+    } else if (l || v) {
+      rows[i] = l
+        ? { value: "Enter a value." }
+        : { label: "Enter a feature name." };
+    }
+  });
+
+  if (Object.keys(rows).length) e.specRows = rows;
+  else if (complete === 0)
+    e.specs = "Add at least one specification.";
+
+  return e;
+}
+
+const FIELD_ORDER = [
+  "images",
+  "name",
+  "category",
+  "brand",
+  "sku",
+  "productType",
+  "availability",
+  "price",
+  "gst",
+  "stock",
+  "description",
+  "specRows",
+  "specs",
+];
+
+const FIELD_IDS = {
+  images: "images-field",
+  name: "pn",
+  category: "pc",
+  brand: "pb",
+  sku: "sku",
+  productType: "productType",
+  availability: "availability",
+  price: "pp",
+  gst: "pg",
+  stock: "ps",
+  description: "pd",
+  specs: "spec-0-label",
+};
+
+const blockBadKeys = (e) => {
+  if (["e", "E", "+", "-"].includes(e.key))
+    e.preventDefault();
+};
+
+/* ---------------- Product Modal ---------------- */
+
+function ProductModal({
+  initial,
+  onSave,
+  onClose,
+  categories,
+  brands,
+}) {
   const [f, setF] = useState({
     ...initial,
     sku: initial.sku ?? "",
-    productType: initial.productType ?? PRODUCT_TYPES[0],
-    availability: initial.availability ?? AVAILABILITY_OPTIONS[0],
+    productType:
+      initial.productType ??
+      initial.productTypes?.[0] ??
+      "",
+    availability: initial.availability ?? "",
     brand: initial.brand ?? "",
     gst: initial.gst ?? 18,
+    featured: initial.featured ?? false,
     images: toImages(initial),
     specs: initial.specs?.length
       ? initial.specs
       : [{ ...EMPTY_SPEC }],
   });
+
+  const [touched, setTouched] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [imgMsg, setImgMsg] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const set = (k) => (e) =>
     setF((prev) => ({
@@ -213,15 +266,68 @@ function ProductModal({ initial, onSave, onClose }) {
       [k]: e.target.value,
     }));
 
-  // ---------- Images (up to 3) ----------
+  const errs = validate(f);
+
+  const touch = (k) => () =>
+    setTouched((t) =>
+      t[k] ? t : { ...t, [k]: true }
+    );
+
+  const shown = (k) =>
+    submitted || touched[k] ? errs[k] : undefined;
+
+  const fp = (k) => ({
+    className: shown(k) ? inpErr : inp,
+    "aria-invalid": !!shown(k),
+    "aria-describedby": shown(k)
+      ? `${k}-err`
+      : undefined,
+    onBlur: touch(k),
+  });
+
+  const msg = (k) =>
+    shown(k) ? (
+      <p
+        id={`${k}-err`}
+        role="alert"
+        className="mt-1 text-xs font-medium text-red-600"
+      >
+        {errs[k]}
+      </p>
+    ) : null;
+
+  const req = <span className="text-red-500"> *</span>;
+
+  /* ---------- Images ---------- */
 
   const pickImages = (e) => {
-    const room = MAX_IMAGES - f.images.length;
-    const files = Array.from(e.target.files || []).slice(0, room);
-
+    const picked = Array.from(e.target.files || []);
     e.target.value = "";
+    setImgMsg("");
 
-    files.forEach((file) => {
+    const room = MAX_IMAGES - f.images.length;
+    const problems = [];
+    const ok = [];
+
+    picked.forEach((file) => {
+      if (!file.type.startsWith("image/"))
+        problems.push(`${file.name} is not an image.`);
+      else if (file.size > MAX_IMAGE_MB * 1024 * 1024)
+        problems.push(
+          `${file.name} is larger than ${MAX_IMAGE_MB} MB.`
+        );
+      else ok.push(file);
+    });
+
+    if (ok.length > room)
+      problems.push(
+        `Only ${MAX_IMAGES} images are allowed. Extra files were skipped.`
+      );
+
+    if (problems.length)
+      setImgMsg(problems.join(" "));
+
+    ok.slice(0, room).forEach((file) => {
       const r = new FileReader();
 
       r.onload = () =>
@@ -253,7 +359,7 @@ function ProductModal({ initial, onSave, onClose }) {
       ],
     }));
 
-  // ---------- Specifications helpers ----------
+  /* ---------- Specifications ---------- */
 
   const addSpec = () =>
     setF((p) => ({
@@ -277,7 +383,7 @@ function ProductModal({ initial, onSave, onClose }) {
       ),
     }));
 
-  // ---------- Price calculation ----------
+  /* ---------- Price calculation ---------- */
 
   const price = Number(f.price) || 0;
   const gst = Number(f.gst) || 0;
@@ -286,10 +392,41 @@ function ProductModal({ initial, onSave, onClose }) {
     price * (1 + gst / 100)
   );
 
-  // ---------- Submit ----------
+  /* ---------- Submit ---------- */
 
-  const submit = (e) => {
+  const focusFirstError = () => {
+    const key = FIELD_ORDER.find((k) => errs[k]);
+
+    if (!key) return;
+
+    let id = FIELD_IDS[key];
+
+    if (key === "specRows") {
+      const i = Object.keys(errs.specRows)[0];
+
+      id = `spec-${i}-${
+        errs.specRows[i].label ? "label" : "value"
+      }`;
+    }
+
+    const el = document.getElementById(id);
+
+    el?.scrollIntoView({
+      block: "center",
+      behavior: "smooth",
+    });
+
+    el?.focus?.({ preventScroll: true });
+  };
+
+  const submit = async (e) => {
     e.preventDefault();
+    setSubmitted(true);
+
+    if (Object.keys(errs).length > 0) {
+      focusFirstError();
+      return;
+    }
 
     const specs = f.specs.filter(
       (s) => s.label.trim() && s.value.trim()
@@ -297,17 +434,32 @@ function ProductModal({ initial, onSave, onClose }) {
 
     const images = f.images;
 
-    onSave({
-      ...f,
-      sku: f.sku.trim(),
-      specs,
-      images,
-      image: images[0] || "",
-      price,
-      gst,
-      stock: Number(f.stock),
-    });
+    setSaving(true);
+
+    try {
+      await onSave({
+        ...f,
+        name: f.name.trim(),
+        sku: f.sku.trim().toUpperCase(),
+        description: f.description.trim(),
+        specs: specs.map((s) => ({
+          label: s.label.trim(),
+          value: s.value.trim(),
+        })),
+        images,
+        image: images[0] || "",
+        price: Number(f.price),
+        gst: Number(f.gst),
+        stock: Number(f.stock),
+        productTypes: [f.productType],
+        featured: Boolean(f.featured),
+      });
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const imagesError = shown("images") || imgMsg;
 
   return (
     <div
@@ -315,6 +467,7 @@ function ProductModal({ initial, onSave, onClose }) {
       onClick={onClose}
     >
       <form
+        noValidate
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
         className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
@@ -335,13 +488,17 @@ function ProductModal({ initial, onSave, onClose }) {
         </div>
 
         <div className="space-y-4">
-          {/* ---------- Product images ---------- */}
+          {/* Product images */}
 
-          <div>
+          <div
+            id="images-field"
+            tabIndex={-1}
+            className="outline-none"
+          >
             <p className="mb-1.5 text-sm font-semibold">
-              Product images{" "}
+              Product images{req}{" "}
               <span className="font-normal text-slate-500">
-                (up to {MAX_IMAGES})
+                (exactly {MAX_IMAGES} images, max {MAX_IMAGE_MB} MB each)
               </span>
             </p>
 
@@ -349,6 +506,8 @@ function ProductModal({ initial, onSave, onClose }) {
               className={`flex items-center gap-4 rounded-lg border border-dashed p-3 ${
                 f.images.length >= MAX_IMAGES
                   ? "cursor-not-allowed border-slate-200 bg-slate-50 opacity-60"
+                  : imagesError
+                  ? "cursor-pointer border-red-400 hover:border-red-500"
                   : "cursor-pointer border-slate-300 hover:border-[#C9A04A]"
               }`}
             >
@@ -381,7 +540,14 @@ function ProductModal({ initial, onSave, onClose }) {
               />
             </label>
 
-            {/* Image previews */}
+            {imagesError && (
+              <p
+                role="alert"
+                className="mt-1 text-xs font-medium text-red-600"
+              >
+                {imagesError}
+              </p>
+            )}
 
             {f.images.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-3">
@@ -424,26 +590,28 @@ function ProductModal({ initial, onSave, onClose }) {
             )}
           </div>
 
-          {/* ---------- Product name ---------- */}
+          {/* Product name */}
 
           <div>
             <label
               className="mb-1.5 block text-sm font-semibold"
               htmlFor="pn"
             >
-              Product name
+              Product name{req}
             </label>
 
             <input
               id="pn"
-              required
+              maxLength={120}
               value={f.name}
               onChange={set("name")}
-              className={inp}
+              {...fp("name")}
             />
+
+            {msg("name")}
           </div>
 
-          {/* ---------- Category + Brand ---------- */}
+          {/* Category + Brand */}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -451,21 +619,25 @@ function ProductModal({ initial, onSave, onClose }) {
                 className="mb-1.5 block text-sm font-semibold"
                 htmlFor="pc"
               >
-                Category
+                Category{req}
               </label>
 
               <select
                 id="pc"
                 value={f.category}
                 onChange={set("category")}
-                className={inp}
+                {...fp("category")}
               >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+                <option value="">Select category</option>
+
+                {categories.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.name}
                   </option>
                 ))}
               </select>
+
+              {msg("category")}
             </div>
 
             <div>
@@ -473,27 +645,29 @@ function ProductModal({ initial, onSave, onClose }) {
                 className="mb-1.5 block text-sm font-semibold"
                 htmlFor="pb"
               >
-                Brand
+                Brand{req}
               </label>
 
               <select
                 id="pb"
                 value={f.brand}
                 onChange={set("brand")}
-                className={inp}
+                {...fp("brand")}
               >
-                <option value="">No brand</option>
+                <option value="">Select brand</option>
 
-                {BRANDS.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
+                {brands.map((b) => (
+                  <option key={b._id} value={b._id}>
+                    {b.name}
                   </option>
                 ))}
               </select>
+
+              {msg("brand")}
             </div>
           </div>
 
-          {/* ---------- SKU + Product Type ---------- */}
+          {/* SKU + Product Type */}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -501,17 +675,20 @@ function ProductModal({ initial, onSave, onClose }) {
                 className="mb-1.5 block text-sm font-semibold"
                 htmlFor="sku"
               >
-                SKU
+                SKU{req}
               </label>
 
               <input
                 id="sku"
                 type="text"
+                maxLength={30}
                 value={f.sku}
                 onChange={set("sku")}
-                placeholder="Enter product SKU"
-                className={inp}
+                placeholder="e.g. SS-HELMET-01"
+                {...fp("sku")}
               />
+
+              {msg("sku")}
             </div>
 
             <div>
@@ -519,49 +696,89 @@ function ProductModal({ initial, onSave, onClose }) {
                 className="mb-1.5 block text-sm font-semibold"
                 htmlFor="productType"
               >
-                Product Type
+                Product Type{req}
               </label>
 
               <select
                 id="productType"
                 value={f.productType}
                 onChange={set("productType")}
-                className={inp}
+                {...fp("productType")}
               >
+                <option value="">Select product type</option>
+
                 {PRODUCT_TYPES.map((type) => (
                   <option key={type} value={type}>
                     {type}
                   </option>
                 ))}
               </select>
+
+              {msg("productType")}
             </div>
           </div>
 
-          {/* ---------- Availability ---------- */}
+          {/* Availability */}
 
           <div>
             <label
               className="mb-1.5 block text-sm font-semibold"
               htmlFor="availability"
             >
-              Availability
+              Availability{req}
             </label>
 
             <select
               id="availability"
               value={f.availability}
               onChange={set("availability")}
-              className={inp}
+              {...fp("availability")}
             >
+              <option value="">Select availability</option>
+
               {AVAILABILITY_OPTIONS.map((option) => (
                 <option key={option} value={option}>
                   {option}
                 </option>
               ))}
             </select>
+
+            {msg("availability")}
           </div>
 
-          {/* ---------- Price + GST + Stock ---------- */}
+          {/* Featured Product */}
+
+          <div className="flex items-center justify-between rounded-lg border border-slate-200 p-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-800">
+                Featured Product
+              </p>
+
+              <p className="mt-1 text-xs text-slate-500">
+                Display this product in the featured products section.
+              </p>
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={Boolean(f.featured)}
+                onChange={(e) =>
+                  setF((prev) => ({
+                    ...prev,
+                    featured: e.target.checked,
+                  }))
+                }
+                className="h-5 w-5 cursor-pointer accent-[#C9A04A]"
+              />
+
+              <span className="text-sm font-medium text-slate-700">
+                {f.featured ? "Yes" : "No"}
+              </span>
+            </label>
+          </div>
+
+          {/* Price + GST + Stock */}
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
@@ -569,7 +786,7 @@ function ProductModal({ initial, onSave, onClose }) {
                 className="mb-1.5 block text-sm font-semibold"
                 htmlFor="pp"
               >
-                Price (₹){" "}
+                Price (₹){req}{" "}
                 <span className="font-normal text-slate-500">
                   excl. GST
                 </span>
@@ -579,11 +796,15 @@ function ProductModal({ initial, onSave, onClose }) {
                 id="pp"
                 type="number"
                 min="0"
-                required
+                step="0.01"
+                inputMode="decimal"
                 value={f.price}
                 onChange={set("price")}
-                className={inp}
+                onKeyDown={blockBadKeys}
+                {...fp("price")}
               />
+
+              {msg("price")}
             </div>
 
             <div>
@@ -591,14 +812,14 @@ function ProductModal({ initial, onSave, onClose }) {
                 className="mb-1.5 block text-sm font-semibold"
                 htmlFor="pg"
               >
-                GST (%)
+                GST (%){req}
               </label>
 
               <select
                 id="pg"
                 value={f.gst}
                 onChange={set("gst")}
-                className={inp}
+                {...fp("gst")}
               >
                 {GST_RATES.map((r) => (
                   <option key={r} value={r}>
@@ -606,6 +827,8 @@ function ProductModal({ initial, onSave, onClose }) {
                   </option>
                 ))}
               </select>
+
+              {msg("gst")}
             </div>
 
             <div>
@@ -613,22 +836,26 @@ function ProductModal({ initial, onSave, onClose }) {
                 className="mb-1.5 block text-sm font-semibold"
                 htmlFor="ps"
               >
-                Stock
+                Stock{req}
               </label>
 
               <input
                 id="ps"
                 type="number"
                 min="0"
-                required
+                step="1"
+                inputMode="numeric"
                 value={f.stock}
                 onChange={set("stock")}
-                className={inp}
+                onKeyDown={blockBadKeys}
+                {...fp("stock")}
               />
+
+              {msg("stock")}
             </div>
           </div>
 
-          {price > 0 && (
+          {price > 0 && !errs.price && (
             <p className="-mt-1 rounded-lg bg-slate-50 px-3.5 py-2 text-xs text-slate-600">
               Price with GST ({gst}%):{" "}
               <b className="text-slate-900">
@@ -637,68 +864,121 @@ function ProductModal({ initial, onSave, onClose }) {
             </p>
           )}
 
-          {/* ---------- Description ---------- */}
+          {/* Description */}
 
           <div>
             <label
               className="mb-1.5 block text-sm font-semibold"
               htmlFor="pd"
             >
-              Description
+              Description{req}
             </label>
 
             <textarea
               id="pd"
               rows={4}
-              required
+              maxLength={1000}
               value={f.description}
               onChange={set("description")}
-              className={inp}
+              {...fp("description")}
             />
+
+            <div className="flex justify-between gap-3">
+              <div>{msg("description")}</div>
+
+              <p className="mt-1 shrink-0 text-xs text-slate-400">
+                {f.description.length}/1000
+              </p>
+            </div>
           </div>
 
-          {/* ---------- Specifications & Features ---------- */}
+          {/* Specifications */}
 
-          <div className="rounded-xl border border-slate-200 p-4">
+          <div
+            className={`rounded-xl border p-4 ${
+              shown("specs")
+                ? "border-red-400"
+                : "border-slate-200"
+            }`}
+          >
             <h3 className="mb-3 border-b border-slate-200 pb-2 text-sm font-bold">
-              Specifications &amp; Features
+              Specifications &amp; Features{req}
             </h3>
 
             <div className="space-y-3">
-              {f.specs.map((s, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <input
-                    value={s.label}
-                    onChange={setSpec(i, "label")}
-                    placeholder="Feature (e.g. Shell Material)"
-                    aria-label={`Feature name ${i + 1}`}
-                    className={inp}
-                  />
+              {f.specs.map((s, i) => {
+                const rowErr =
+                  submitted || touched.specRows
+                    ? errs.specRows?.[i]
+                    : undefined;
 
-                  <input
-                    value={s.value}
-                    onChange={setSpec(i, "value")}
-                    placeholder="Value (e.g. 100% HDPE)"
-                    aria-label={`Feature value ${i + 1}`}
-                    className={inp}
-                  />
+                return (
+                  <div key={i}>
+                    <div className="flex items-start gap-2">
+                      <div className="min-w-0 flex-1">
+                        <input
+                          id={`spec-${i}-label`}
+                          value={s.label}
+                          onChange={setSpec(i, "label")}
+                          onBlur={touch("specRows")}
+                          placeholder="Feature (e.g. Shell Material)"
+                          aria-label={`Feature name ${i + 1}`}
+                          aria-invalid={!!rowErr?.label}
+                          className={rowErr?.label ? inpErr : inp}
+                        />
 
-                  <button
-                    type="button"
-                    onClick={() => removeSpec(i)}
-                    disabled={
-                      f.specs.length === 1 &&
-                      !s.label &&
-                      !s.value
-                    }
-                    aria-label={`Remove feature ${i + 1}`}
-                    className="shrink-0 rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              ))}
+                        {rowErr?.label && (
+                          <p
+                            role="alert"
+                            className="mt-1 text-xs font-medium text-red-600"
+                          >
+                            {rowErr.label}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <input
+                          id={`spec-${i}-value`}
+                          value={s.value}
+                          onChange={setSpec(i, "value")}
+                          onBlur={touch("specRows")}
+                          placeholder="Value (e.g. 100% HDPE)"
+                          aria-label={`Feature value ${i + 1}`}
+                          aria-invalid={!!rowErr?.value}
+                          className={rowErr?.value ? inpErr : inp}
+                        />
+
+                        {rowErr?.value && (
+                          <p
+                            role="alert"
+                            className="mt-1 text-xs font-medium text-red-600"
+                          >
+                            {rowErr.value}
+                          </p>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => removeSpec(i)}
+                        disabled={
+                          f.specs.length === 1 &&
+                          !s.label &&
+                          !s.value
+                        }
+                        aria-label={`Remove feature ${i + 1}`}
+                        className="mt-0.5 shrink-0 rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+
+            {msg("specs")}
 
             <button
               type="button"
@@ -715,7 +995,16 @@ function ProductModal({ initial, onSave, onClose }) {
           </div>
         </div>
 
-        {/* ---------- Modal buttons ---------- */}
+        {/* Form summary + buttons */}
+
+        {submitted && Object.keys(errs).length > 0 && (
+          <p
+            role="alert"
+            className="mt-5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700"
+          >
+            Please fix the highlighted fields before saving.
+          </p>
+        )}
 
         <div className="mt-6 flex justify-end gap-3">
           <button
@@ -727,13 +1016,18 @@ function ProductModal({ initial, onSave, onClose }) {
           </button>
 
           <button
-            className="rounded-lg px-5 py-2.5 text-sm font-bold"
+            disabled={saving}
+            className="rounded-lg px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
             style={{
               background: BRASS,
               color: INK,
             }}
           >
-            {initial.id ? "Save changes" : "Add product"}
+            {saving
+              ? "Saving..."
+              : initial.id
+              ? "Save changes"
+              : "Add product"}
           </button>
         </div>
       </form>
@@ -741,54 +1035,121 @@ function ProductModal({ initial, onSave, onClose }) {
   );
 }
 
+/* ---------------- Products Content ---------------- */
+
 function ProductsContent() {
-  const [products, setProducts] = useState(SEED_PRODUCTS);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
   const [q, setQ] = useState("");
   const [modal, setModal] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
 
-  // ---------- Search products ----------
+  const loadData = async () => {
+    try {
+      const [
+        productsData,
+        categoriesData,
+        brandsData,
+      ] = await Promise.all([
+        getAllProducts(),
+        getAllCategories(),
+        getAllBrands(),
+      ]);
+
+      setProducts(productsData.map(mapProduct));
+      setCategories(categoriesData);
+      setBrands(brandsData);
+    } catch (error) {
+      console.error("Loading products failed:", error);
+
+      alert(
+        error.response?.data?.message ||
+          "Failed to load products"
+      );
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   const list = products.filter((p) =>
-    [
-      p.name,
-      p.sku,
-      p.productType,
-      p.availability,
-      p.category,
-      p.brand || "",
-    ]
-      .join(" ")
+    (
+      p.name +
+      (p.categoryName || "") +
+      (p.brandName || "")
+    )
       .toLowerCase()
       .includes(q.toLowerCase())
   );
 
-  // ---------- Save product ----------
+  /* ---------- Save product API ---------- */
 
-  const save = (p) => {
-    setProducts((all) =>
-      p.id
-        ? all.map((x) => (x.id === p.id ? p : x))
-        : [{ ...p, id: Date.now() }, ...all]
-    );
+  const save = async (p) => {
+    try {
+      const payload = {
+        label: p.name.trim(),
+        category: p.category,
+        brand: p.brand || null,
+        description: p.description,
+        priceWithoutGst: Number(p.price),
+        gstPercentage: Number(p.gst),
+        stock: Number(p.stock),
+        inStock: Number(p.stock) > 0,
+        sku: p.sku,
+        availability: p.availability,
+        productTypes: p.productTypes || [],
+        featured: Boolean(p.featured),
+        isNumbers: [],
+        specifications: p.specs.map((s) => ({
+          key: s.label,
+          value: s.value,
+        })),
+        images: p.images,
+      };
 
-    setModal(null);
+      if (p.id) {
+        await updateProduct(p.id, payload);
+      } else {
+        await createProduct(payload);
+      }
+
+      await loadData();
+      setModal(null);
+    } catch (error) {
+      console.error("Save product failed:", error);
+
+      alert(
+        error.response?.data?.message ||
+          "Failed to save product"
+      );
+    }
   };
 
-  // ---------- Delete product ----------
+  /* ---------- Delete product API ---------- */
 
-  const remove = (id) => {
-    setProducts((all) =>
-      all.filter((p) => p.id !== id)
-    );
+  const remove = async (id) => {
+    try {
+      await deleteProduct(id);
 
-    setConfirmId(null);
+      setProducts((all) =>
+        all.filter((p) => p.id !== id)
+      );
+
+      setConfirmId(null);
+    } catch (error) {
+      console.error("Delete product failed:", error);
+
+      alert(
+        error.response?.data?.message ||
+          "Failed to delete product"
+      );
+    }
   };
 
   return (
     <div className="mx-auto max-w-auto">
-      {/* ---------- Search + Add button ---------- */}
-
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1 sm:max-w-sm">
           <Search
@@ -806,7 +1167,7 @@ function ProductsContent() {
         </div>
 
         <button
-          onClick={() => setModal(EMPTY)}
+          onClick={() => setModal({ ...EMPTY })}
           className="flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold sm:ml-auto"
           style={{
             background: INK,
@@ -818,19 +1179,17 @@ function ProductsContent() {
         </button>
       </div>
 
-      {/* ---------- Products table ---------- */}
-
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[850px] text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
               <tr>
                 <th className="px-5 py-3">Product</th>
-                <th className="px-5 py-3">SKU</th>
                 <th className="px-5 py-3">Category / Brand</th>
-                <th className="px-5 py-3">Price</th>
-                <th className="px-5 py-3">Availability</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                <th className="px-4 sm:px-5 py-3">Price</th>
+                <th className="px-5 py-3">Stock</th>
+                <th className="px-3 sm:px-5 py-3">Featured</th>
+                <th className="px-3 sm:px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
 
@@ -862,33 +1221,23 @@ function ProductsContent() {
                         <p className="line-clamp-1 max-w-xs text-xs text-slate-500">
                           {p.description}
                         </p>
-
-                        <p className="mt-1 text-xs text-slate-500">
-                          {p.productType}
-                        </p>
                       </div>
                     </div>
                   </td>
 
                   <td className="px-5 py-3.5">
-                    <p className="font-medium text-slate-700">
-                      {p.sku || "—"}
-                    </p>
-                  </td>
-
-                  <td className="px-5 py-3.5">
                     <p className="text-slate-600">
-                      {p.category}
+                      {p.categoryName}
                     </p>
 
-                    {p.brand && (
+                    {p.brandName && (
                       <p className="text-xs text-slate-500">
-                        {p.brand}
+                        {p.brandName}
                       </p>
                     )}
                   </td>
 
-                  <td className="px-5 py-3.5">
+                  <td className="px-4 sm:px-5 py-3.5">
                     <p className="font-semibold">
                       {inr(p.price)}
                     </p>
@@ -898,13 +1247,31 @@ function ProductsContent() {
                     </p>
                   </td>
 
-                  <td className="px-5 py-3.5">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                      {p.availability || "Not specified"}
-                    </span>
+                  <td className="whitespace-nowrap px-5 py-3.5">
+  {p.stock > 0 ? (
+    <span className="whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">
+      {p.stock} in stock
+    </span>
+  ) : (
+    <span className="whitespace-nowrap rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-200">
+      Out of stock
+    </span>
+  )}
+</td>
+
+                  <td className="px-3 sm:px-5 py-3.5">
+                    {p.featured ? (
+                      <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">
+                        Yes
+                      </span>
+                    ) : (
+                      <span className="text-xs text-slate-400">
+                        No
+                      </span>
+                    )}
                   </td>
 
-                  <td className="px-5 py-3.5">
+                  <td className="px-3 sm:px-5 py-3.5">
                     <div className="flex items-center justify-end gap-1">
                       {confirmId === p.id ? (
                         <>
@@ -956,11 +1323,11 @@ function ProductsContent() {
         )}
       </div>
 
-      {/* ---------- Product modal ---------- */}
-
       {modal && (
         <ProductModal
           initial={modal}
+          categories={categories}
+          brands={brands}
           onSave={save}
           onClose={() => setModal(null)}
         />
@@ -968,6 +1335,8 @@ function ProductsContent() {
     </div>
   );
 }
+
+/* ---------------- Main Admin Products ---------------- */
 
 export default function AdminProducts() {
   return (

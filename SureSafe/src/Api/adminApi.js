@@ -1,4 +1,5 @@
 import adminApi from "./adminInstance";
+import api from "./axiosInstance";
 
 export const adminLogin = async (email, password) => {
   const res = await adminApi.post("/auth/login", {
@@ -73,4 +74,30 @@ export const deleteBrand = async (id) => {
   const res = await adminApi.delete(`/brands/${id}`);
   return res.data;
 };
+
+export const getAllProducts = async () => {
+  const res = await api.get("/products");
+  return res.data.products;
+};
+
+export const getProductById = async (id) => {
+  const res = await api.get(`/products/${id}`);
+  return res.data.product;
+};
+
+export const createProduct = async (data) => {
+  const res = await adminApi.post("/products", data);
+  return res.data.product;
+};
+
+export const updateProduct = async (id, data) => {
+  const res = await adminApi.put(`/products/${id}`, data);
+  return res.data.product;
+};
+
+export const deleteProduct = async (id) => {
+  const res = await adminApi.delete(`/products/${id}`);
+  return res.data;
+};
+
 

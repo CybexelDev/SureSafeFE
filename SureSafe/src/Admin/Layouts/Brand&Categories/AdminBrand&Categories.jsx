@@ -62,13 +62,13 @@ function Modal({ title, onClose, onSubmit, submitLabel, children }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
+            className="rounded-lg cursor-pointer border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
           >
             Cancel
           </button>
 
           <button
-            className="rounded-lg px-5 py-2.5 text-sm font-bold"
+            className="rounded-lg px-5 py-2.5 text-sm cursor-pointer font-bold"
             style={{ background: BRASS, color: INK }}
           >
             {submitLabel}
@@ -114,7 +114,7 @@ function RowActions({
       <button
         onClick={onEdit}
         aria-label={`Edit ${name}`}
-        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+        className="rounded-lg p-2 cursor-pointer text-slate-500 hover:bg-slate-100 hover:text-slate-900"
       >
         <Pencil size={16} />
       </button>
@@ -122,7 +122,7 @@ function RowActions({
       <button
         onClick={() => setConfirmId(id)}
         aria-label={`Delete ${name}`}
-        className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600"
+        className="rounded-lg p-2 cursor-pointer text-slate-500 hover:bg-red-50 hover:text-red-600"
       >
         <Trash2 size={16} />
       </button>
@@ -152,7 +152,7 @@ function Toolbar({ q, setQ, label, onAdd }) {
 
       <button
         onClick={onAdd}
-        className="flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold text-white sm:ml-auto"
+        className="flex items-center cursor-pointer justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold text-white sm:ml-auto"
         style={{ background: INK }}
       >
         <Plus size={16} color={BRASS} />
@@ -312,17 +312,19 @@ function CategoriesContent() {
             key={x._id}
             className="overflow-hidden rounded-xl border border-slate-200 bg-white"
           >
-            <div className="grid h-36 place-items-center bg-slate-100 text-slate-300">
-              {x.image ? (
-                <img
-                  src={x.image}
-                  alt={x.name}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <Layers size={34} />
-              )}
-            </div>
+           <div className="relative h-36 w-full overflow-hidden bg-slate-100 text-slate-300">
+  {x.image ? (
+    <img
+      src={x.image}
+      alt={x.name}
+      className="absolute inset-0 h-full w-full object-cover"
+    />
+  ) : (
+    <div className="grid h-full place-items-center">
+      <Layers size={34} />
+    </div>
+  )}
+</div>
 
             <div className="flex items-center gap-2 p-4">
               <p className="min-w-0 flex-1 truncate font-bold">
@@ -537,7 +539,7 @@ export default function AdminBrandsCategories() {
                 <button
                   key={id}
                   onClick={() => setTab(id)}
-                  className={`rounded-md px-5 py-2 text-sm font-semibold transition ${
+                  className={`rounded-md px-5 py-2 cursor-pointer text-sm font-semibold transition ${
                     tab === id
                       ? "bg-[#0D141B] text-white"
                       : "text-slate-600 hover:bg-slate-100"

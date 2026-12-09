@@ -1,11 +1,27 @@
-import { createContext, useContext, useEffect, useState } from "react";
+
+// src/Context/CartContext.jsx
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  getCart as fetchCart,
+  addToCart as addCartItemApi,
+  updateCartItem,
+  removeCartItem,
+  clearCart as clearCartApi,
+} from "../Api/userApi";
 
 const CartContext = createContext();
 
-// smallest quantity allowed for a product
+// Smallest quantity allowed for a product
 export const minQty = (p) => Math.max(10, Number(p.moq) || 0);
 
-// safe read: broken or blocked storage will not crash the site
+// Safe localStorage read
 const read = (key, fallback) => {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -14,58 +30,221 @@ const read = (key, fallback) => {
   }
 };
 
+// Convert backend cart items into { productId: quantity }
+const mapCartToState = (backendCart, fallback = {}) => {
+  if (!backendCart) return fallback;
+
+  const items = Array.isArray(backendCart)
+    ? backendCart
+    : backendCart.items || backendCart.products || [];
+
+  if (!Array.isArray(items)) return fallback;
+
+  const cartState = {};
+
+  items.forEach((item) => {
+    const product =
+      item.productId ||
+      item.product ||
+      item;
+
+    const productId =
+      typeof product === "object"
+        ? product?._id || product?.id
+        : product;
+
+    const quantity = Number(item.quantity || 0);
+
+    if (productId && quantity > 0) {
+      cartState[productId] = quantity;
+    }
+  });
+
+  return cartState;
+};
+
 export function CartProvider({ children }) {
-  // 1. The guest cart: { productId: quantity }
+  // Cart: { productId: quantity }
   const [cart, setCart] = useState(() => read("cart", {}));
 
-  // 2. Products the customer has already seen in the cart page
+  // Products already seen on cart page
   const [seen, setSeen] = useState(() => read("cartSeen", []));
 
-  // 3. Save both in the browser, so refresh does not lose them
+  // Fetch backend cart when the app loads
+  useEffect(() => {
+    let active = true;
+
+    const loadCart = async () => {
+      try {
+        const backendCart = await fetchCart();
+
+        if (!active) return;
+
+        const updatedCart = mapCartToState(backendCart, {});
+        setCart(updatedCart);
+      } catch (error) {
+        console.error("Failed to fetch cart:", error);
+      }
+    };
+
+    loadCart();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Save cart and seen products in localStorage
   useEffect(() => {
     try {
       localStorage.setItem("cart", JSON.stringify(cart));
       localStorage.setItem("cartSeen", JSON.stringify(seen));
     } catch {
-      // storage not available: the cart still works until refresh
+      // Cart continues working until refresh
     }
   }, [cart, seen]);
 
-  // 4. Add to Cart button
-  const addToCart = (p) => setCart((c) => ({ ...c, [p.id]: minQty(p) }));
+  // Add product to backend cart
+  const addToCart = async (product) => {
+    const productId = product.id || product._id;
+    const quantity = minQty(product);
 
-  // 5. + and - buttons: below the minimum means remove the product
-  const changeQty = (p, delta) =>
-    setCart((c) => {
-      const next = (c[p.id] || 0) + delta;
-      const copy = { ...c };
-      if (next < minQty(p)) delete copy[p.id];
-      else copy[p.id] = next;
-      return copy;
-    });
+    if (!productId) {
+      throw new Error("Product ID is missing");
+    }
 
-  const removeFromCart = (p) =>
-    setCart((c) => {
-      const copy = { ...c };
-      delete copy[p.id];
-      return copy;
-    });
+    try {
+      const backendCart = await addCartItemApi(
+        productId,
+        quantity
+      );
 
-  const clearCart = () => {
-    setCart({});
-    setSeen([]);
+      setCart((currentCart) => {
+        const fallback = {
+          ...currentCart,
+          [productId]: quantity,
+        };
+
+        return mapCartToState(backendCart, fallback);
+      });
+    } catch (error) {
+      console.error("Add to cart API error:", error);
+      throw error;
+    }
   };
 
-  // 6. Numbers
-  const cartCount = Object.keys(cart).length;
-  const unseenCount = Object.keys(cart).filter((id) => !seen.includes(id)).length;
+  // Increase or decrease product quantity
+  const changeQty = async (product, delta) => {
+    const productId = product.id || product._id;
 
-  // 7. Called when the cart page opens: everything is now "seen"
-  const markCartSeen = () => setSeen(Object.keys(cart));
+    if (!productId) {
+      throw new Error("Product ID is missing");
+    }
+
+    const currentQty = cart[productId] || 0;
+    const nextQty = currentQty + delta;
+
+    try {
+      // Remove product when quantity goes below MOQ
+      if (nextQty < minQty(product)) {
+        const backendCart = await removeCartItem(productId);
+
+        setCart((currentCart) => {
+          const fallback = { ...currentCart };
+          delete fallback[productId];
+
+          return mapCartToState(backendCart, fallback);
+        });
+
+        setSeen((currentSeen) =>
+          currentSeen.filter((id) => id !== productId)
+        );
+
+        return;
+      }
+
+      const backendCart = await updateCartItem(
+        productId,
+        nextQty
+      );
+
+      setCart((currentCart) => {
+        const fallback = {
+          ...currentCart,
+          [productId]: nextQty,
+        };
+
+        return mapCartToState(backendCart, fallback);
+      });
+    } catch (error) {
+      console.error("Update cart API error:", error);
+      throw error;
+    }
+  };
+
+  // Remove product
+  const removeFromCart = async (product) => {
+    const productId =
+      typeof product === "object"
+        ? product.id || product._id
+        : product;
+
+    try {
+      const backendCart = await removeCartItem(productId);
+
+      setCart((currentCart) => {
+        const fallback = { ...currentCart };
+        delete fallback[productId];
+
+        return mapCartToState(backendCart, fallback);
+      });
+
+      setSeen((currentSeen) =>
+        currentSeen.filter((id) => id !== productId)
+      );
+    } catch (error) {
+      console.error("Remove cart API error:", error);
+      throw error;
+    }
+  };
+
+  // Clear complete cart
+  const clearCart = async () => {
+    try {
+      const backendCart = await clearCartApi();
+
+      setCart(mapCartToState(backendCart, {}));
+      setSeen([]);
+    } catch (error) {
+      console.error("Clear cart API error:", error);
+      throw error;
+    }
+  };
+
+  // Cart numbers
+  const cartCount = Object.keys(cart).length;
+
+  const unseenCount = Object.keys(cart).filter(
+    (id) => !seen.includes(id)
+  ).length;
+
+  // Called when cart page opens
+  const markCartSeen = () => {
+    setSeen(Object.keys(cart));
+  };
 
   return (
     <CartContext.Provider
-      value={{ cart, addToCart, changeQty, removeFromCart, clearCart, cartCount, unseenCount, markCartSeen }}
+      value={{
+        cart,
+        addToCart,
+        changeQty,
+        removeFromCart,
+        clearCart,
+        cartCount,
+        unseenCount,
+        markCartSeen,
+      }}
     >
       {children}
     </CartContext.Provider>

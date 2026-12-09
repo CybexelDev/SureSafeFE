@@ -42,7 +42,7 @@ function App() {
           <Route path="/admin/dashboard" element={<Dashboard />} />
           <Route path="/admin/products" element={<Product />} />
           <Route path="/admin/enquiries" element={<Enquiries />} />
-          <Route path="admin/enquiryDetail/:id" element={<EnquiryDetails />} />
+<Route path="/admin/enquiryDetail/:id" element={<EnquiryDetails />} />
           <Route path="/admin/testimonials" element={<Testmonials />} />
           <Route path="/admin/brands-categories" element={<BrandCategories/>} />
             <Route path="/admin/inbox" element={<Inbox/>} />

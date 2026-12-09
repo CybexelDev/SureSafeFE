@@ -14,7 +14,7 @@ const GST_RATES = [0, 5, 12, 18, 28]; // GST slabs in India (%)
 
 const SEED_PRODUCTS = [
   {
-    id: 1, name: "Vault Pro 450 Fire Safe", category: "Fire-resistant", price: 48500, gst: 18, stock: 12,
+    id: 1, name: "Vault Pro 450 Fire Safe", category: "Fire-resistant", brand: "Vault Pro", price: 48500, gst: 18, stock: 12,
     description: "120-minute fire rating with dual-bolt locking and digital keypad.", image: "", images: [],
     specs: [
       { label: "Fire Rating", value: "120 minutes" },
@@ -23,16 +23,17 @@ const SEED_PRODUCTS = [
       { label: "Certification", value: "UL Certified" },
     ],
   },
-  { id: 2, name: "Sentinel Biometric Safe", category: "Biometric", price: 32900, gst: 18, stock: 8, description: "Fingerprint access for up to 20 users with emergency key override.", image: "", images: [], specs: [] },
-  { id: 3, name: "Heritage Jewellery Locker", category: "Jewellery", price: 21500, gst: 18, stock: 15, description: "Velvet-lined compartments with a concealed inner drawer.", image: "", images: [], specs: [] },
-  { id: 4, name: "Hotel Room Safe HR-20", category: "Hospitality", price: 9800, gst: 18, stock: 40, description: "Compact laptop-size safe with master override and audit log.", image: "", images: [], specs: [] },
-  { id: 5, name: "Titan Cash Deposit Safe", category: "Commercial", price: 56000, gst: 18, stock: 5, description: "Drop-slot deposit safe with anti-fish protection for retail counters.", image: "", images: [], specs: [] },
-  { id: 6, name: "Concealed Wall Safe W-12", category: "Wall safe", price: 14200, gst: 18, stock: 0, description: "Flush-fit wall safe with electronic lock and pry-resistant door.", image: "", images: [], specs: [] },
+  { id: 2, name: "Sentinel Biometric Safe", category: "Biometric", brand: "Yale", price: 32900, gst: 18, stock: 8, description: "Fingerprint access for up to 20 users with emergency key override.", image: "", images: [], specs: [] },
+  { id: 3, name: "Heritage Jewellery Locker", category: "Jewellery", brand: "Godrej", price: 21500, gst: 18, stock: 15, description: "Velvet-lined compartments with a concealed inner drawer.", image: "", images: [], specs: [] },
+  { id: 4, name: "Hotel Room Safe HR-20", category: "Hospitality", brand: "Honeywell", price: 9800, gst: 18, stock: 40, description: "Compact laptop-size safe with master override and audit log.", image: "", images: [], specs: [] },
+  { id: 5, name: "Titan Cash Deposit Safe", category: "Commercial", brand: "Godrej", price: 56000, gst: 18, stock: 5, description: "Drop-slot deposit safe with anti-fish protection for retail counters.", image: "", images: [], specs: [] },
+  { id: 6, name: "Concealed Wall Safe W-12", category: "Wall safe", brand: "", price: 14200, gst: 18, stock: 0, description: "Flush-fit wall safe with electronic lock and pry-resistant door.", image: "", images: [], specs: [] },
 ];
 
 const CATEGORIES = ["Fire-resistant", "Biometric", "Jewellery", "Hospitality", "Commercial", "Wall safe", "Other"];
+const BRANDS = ["Godrej", "Yale", "Honeywell", "Vault Pro", "Other"];
 const EMPTY_SPEC = { label: "", value: "" };
-const EMPTY = { name: "", category: CATEGORIES[0], price: "", gst: 18, stock: "", description: "", image: "", images: [], specs: [{ ...EMPTY_SPEC }] };
+const EMPTY = { name: "", category: CATEGORIES[0], brand: "", price: "", gst: 18, stock: "", description: "", image: "", images: [], specs: [{ ...EMPTY_SPEC }] };
 const inp = "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#C9A04A] focus:ring-4 focus:ring-[#C9A04A]/15";
 
 // Existing images of a product (older products only have a single `image`)
@@ -41,6 +42,7 @@ const toImages = (p) => (p.images?.length ? p.images : p.image ? [p.image] : [])
 function ProductModal({ initial, onSave, onClose }) {
   const [f, setF] = useState({
     ...initial,
+    brand: initial.brand ?? "",
     gst: initial.gst ?? 18,
     images: toImages(initial),
     specs: initial.specs?.length ? initial.specs : [{ ...EMPTY_SPEC }],
@@ -140,19 +142,24 @@ function ProductModal({ initial, onSave, onClose }) {
             <label className="mb-1.5 block text-sm font-semibold" htmlFor="pn">Product name</label>
             <input id="pn" required value={f.name} onChange={set("name")} className={inp} />
           </div>
+
+          {/* ---------- Category + Brand ---------- */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-sm font-semibold" htmlFor="pc">Category</label>
               <select id="pc" value={f.category} onChange={set("category")} className={inp}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-semibold" htmlFor="ps">Stock</label>
-              <input id="ps" type="number" min="0" required value={f.stock} onChange={set("stock")} className={inp} />
+              <label className="mb-1.5 block text-sm font-semibold" htmlFor="pb">Brand</label>
+              <select id="pb" value={f.brand} onChange={set("brand")} className={inp}>
+                <option value="">No brand</option>
+                {BRANDS.map((b) => <option key={b}>{b}</option>)}
+              </select>
             </div>
           </div>
 
-          {/* ---------- Price + GST ---------- */}
-          <div className="grid gap-4 sm:grid-cols-2">
+          {/* ---------- Price + GST + Stock ---------- */}
+          <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className="mb-1.5 block text-sm font-semibold" htmlFor="pp">Price (₹) <span className="font-normal text-slate-500">excl. GST</span></label>
               <input id="pp" type="number" min="0" required value={f.price} onChange={set("price")} className={inp} />
@@ -162,6 +169,10 @@ function ProductModal({ initial, onSave, onClose }) {
               <select id="pg" value={f.gst} onChange={set("gst")} className={inp}>
                 {GST_RATES.map((r) => <option key={r} value={r}>{r}%</option>)}
               </select>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold" htmlFor="ps">Stock</label>
+              <input id="ps" type="number" min="0" required value={f.stock} onChange={set("stock")} className={inp} />
             </div>
           </div>
           {price > 0 && (
@@ -233,7 +244,7 @@ function ProductsContent() {
   const [modal, setModal] = useState(null); // null | product object
   const [confirmId, setConfirmId] = useState(null);
 
-  const list = products.filter((p) => (p.name + p.category).toLowerCase().includes(q.toLowerCase()));
+  const list = products.filter((p) => (p.name + p.category + (p.brand || "")).toLowerCase().includes(q.toLowerCase()));
 
   const save = (p) => {
     setProducts((all) => (p.id ? all.map((x) => (x.id === p.id ? p : x)) : [{ ...p, id: Date.now() }, ...all]));
@@ -257,7 +268,7 @@ function ProductsContent() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
-              <tr><th className="px-5 py-3">Product</th><th className="px-5 py-3">Category</th><th className="px-5 py-3">Price</th><th className="px-5 py-3">Stock</th><th className="px-5 py-3 text-right">Actions</th></tr>
+              <tr><th className="px-5 py-3">Product</th><th className="px-5 py-3">Category / Brand</th><th className="px-5 py-3">Price</th><th className="px-5 py-3">Stock</th><th className="px-5 py-3 text-right">Actions</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {list.map((p) => (
@@ -273,7 +284,10 @@ function ProductsContent() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-3.5 text-slate-600">{p.category}</td>
+                  <td className="px-5 py-3.5">
+                    <p className="text-slate-600">{p.category}</p>
+                    {p.brand && <p className="text-xs text-slate-500">{p.brand}</p>}
+                  </td>
                   <td className="px-5 py-3.5">
                     <p className="font-semibold">{inr(p.price)}</p>
                     <p className="text-xs text-slate-500">+ {p.gst ?? 0}% GST</p>

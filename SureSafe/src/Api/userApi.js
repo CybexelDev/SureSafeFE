@@ -118,3 +118,9 @@ export const getProductsByCategory = async (categoryId) => {
 
   return res.data.products;
 };
+
+
+export const getTestimonials = async () => {
+  const res = await api.get("/testimonials/all");
+  return res.data.testimonials;
+};

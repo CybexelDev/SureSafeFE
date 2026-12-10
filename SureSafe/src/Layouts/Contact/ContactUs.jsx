@@ -130,35 +130,35 @@ export default function ContactUs() {
   const sending = status === "sending";
 
   // Submit contact enquiry using Axios API
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+ const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (sending) return;
+  if (sending) return;
 
-    const form = e.currentTarget;
-    const data = new FormData(form);
+  const form = e.currentTarget;
+  const data = new FormData(form);
 
-    const payload = {
-      name: data.get("fullName"),
-      company: data.get("company"),
-      mobile: `+91${data.get("mobile")}`,
-      email: data.get("email"),
-      subject: data.get("subject"),
-      message: data.get("message"),
-    };
-
-    setStatus("sending");
-
-    try {
-      await api.post("/contact", payload);
-
-      form.reset();
-      setStatus("success");
-    } catch (err) {
-      console.error("Contact enquiry error:", err);
-      setStatus("error");
-    }
+  const payload = {
+    fullName: data.get("fullName"),
+    companyName: data.get("company"),
+    mobileNumber: `+91${data.get("mobile")}`,
+    email: data.get("email"),
+    subject: data.get("subject"),
+    message: data.get("message"),
   };
+
+  setStatus("sending");
+
+  try {
+    await api.post("/contact", payload);
+
+    form.reset();
+    setStatus("success");
+  } catch (err) {
+    console.error("Contact enquiry error:", err);
+    setStatus("error");
+  }
+};
 
   return (
     <main className="min-h-screen bg-[#faf9ff] font-['Inter',sans-serif] text-[#1c1b22] antialiased">
@@ -429,6 +429,62 @@ export default function ContactUs() {
           </a>
         </aside>
       </section>
+
+      {status === "success" && (
+  <div className="fixed jakarta inset-0 z-[99999] flex items-center justify-center bg-[#160D20]/40 px-4 backdrop-blur-[3px]">
+
+    <div className="relative w-full max-w-[320px] animate-[fadeIn_0.25s_ease-out] rounded-2xl border border-[#F0EAF5] bg-white px-6 py-7 text-center shadow-[0_20px_60px_rgba(52,0,95,0.18)]">
+
+      {/* Close */}
+      <button
+        type="button"
+        onClick={() => setStatus("idle")}
+        className="absolute cursor-pointer right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-[#34005F]"
+      >
+        ✕
+      </button>
+
+      {/* Success Icon */}
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#F4ECFA]">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#34005F]">
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="white"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M5 12.5L10 17L19 7" />
+          </svg>
+        </div>
+      </div>
+
+      <p className="mb-1 text-[10px] font-bold uppercase tracking-[2px] text-[#8B65AA]">
+        SureSafe
+      </p>
+
+      <h2 className="mb-2 text-[18px] jakarta font-bold text-[#34005F]">
+        Message Sent!
+      </h2>
+
+      <p className="mb-6 text-[12px] jakarta leading-5 text-gray-500">
+        Thank you for reaching out. Our team will connect with you shortly.
+      </p>
+
+      <button
+        type="button"
+        onClick={() => setStatus("idle")}
+        className="w-full rounded-lg bg-[#34005F] py-2.5 text-[13px] font-semibold text-white transition duration-200 hover:bg-[#4B0082] hover:shadow-lg"
+      >
+        Done
+      </button>
+
+    </div>
+  </div>
+)}
     </main>
   );
 }

@@ -127,3 +127,27 @@ export const deleteTestimonial = async (id) => {
 };
 
 
+// Get all contact messages (Admin)
+export const getAllContacts = async () => {
+  const res = await api.get("/contact");
+  return res.data.contacts;
+};
+
+// Get contact by ID
+export const getContactById = async (id) => {
+  const res = await api.get(`/contacts/${id}`);
+  return res.data.contact;
+};
+
+// Update contact status
+export const updateContactStatus = async (id, status) => {
+  const res = await api.put(`/contacts/${id}/status`, { status });
+  return res.data.contact;
+};
+
+// Delete contact message
+export const deleteContact = async (id) => {
+  const res = await api.delete(`/contacts/${id}`);
+  return res.data;
+};
+

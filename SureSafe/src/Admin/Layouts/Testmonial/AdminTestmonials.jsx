@@ -650,8 +650,15 @@ export default function AdminTestimonials() {
 
       <div className="mb-24 min-w-0 flex-1 px-4 py-4 sm:px-8 lg:mb-0 lg:py-5">
         <div className="mt-6">
-          <TestimonialsContent />
-        </div>
+  <div className="mb-5">
+    <h1 className="text-2xl font-bold tracking-tight">Testimonials</h1>
+    <p className="mt-1 text-sm text-slate-500">
+      Manage customer reviews and choose which ones appear on your website.
+    </p>
+  </div>
+
+  <TestimonialsContent />
+</div>
       </div>
     </div>
   );

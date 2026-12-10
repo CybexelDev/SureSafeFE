@@ -1,35 +1,41 @@
 
-const testimonials = [
-  {
-    id: 1,
-    review:
-      "Procured 350+ certified helmets and fall arrest belts for our Kochi Metro expansion subcontract. The RFQ enquiry turn-around took less than two hours and dispatch to Kalamassery was prompt.",
-    name: "Rajeev Kumar",
-    role: "Senior Safety Officer, Kochi Metro Phase Line",
-    initials: "RK",
-    avatar: "bg-[#F3E5FF]",
-  },
-  {
-    id: 2,
-    review:
-      "The enquiry cart workflow makes institutional procurement seamless. We got genuine ISI-marked boots and nitrile cut-resistant gloves for our ship repair crew with GST credit compliance.",
-    name: "Muhammed Shafi",
-    role: "Procurement Lead, Malabar Marine & Infrastructure",
-    initials: "MS",
-    avatar: "bg-[#FFF8C7]",
-  },
-  {
-    id: 3,
-    review:
-      "SURE SAFE is our regular vendor for road-work reflective suits and gumboots in Trivandrum. Reliable gear, no substandard counterfeit goods, and very reasonable rates for bulk consignments.",
-    name: "Anand Nambiar",
-    role: "Chief Civil Contractor, Vizhinjam Highway Project",
-    initials: "AN",
-    avatar: "bg-[#F3E5FF]",
-  },
-];
+import { useEffect, useState } from "react";
+import { getTestimonials } from "../../../Api/userApi";
 
 export default function Testimonials() {
+  const [testimonials, setTestimonials] = useState([]);
+useEffect(() => {
+  const fetchTestimonials = async () => {
+    try {
+      const data = await getTestimonials();
+
+      setTestimonials(
+        data.map((item) => ({
+          id: item._id,
+          review: item.review,
+          name: item.customerName,
+          role: item.company
+            ? `${item.designation} at ${item.company}`
+            : item.designation,
+          rating: item.rating || 5,
+          initials: item.initials,
+          avatar: "bg-[#F3E5FF]",
+        }))
+      );
+    } catch (error) {
+      console.error("Failed to fetch testimonials:", error);
+    }
+  };
+
+  // Initial API call
+  fetchTestimonials();
+
+  // Automatically refresh every 10 seconds
+  const interval = setInterval(fetchTestimonials, 3000);
+
+  return () => clearInterval(interval);
+}, []);
+
   return (
     <section className="w-full overflow-hidden bg-[#F8F8FF] px-3 py-8 jakarta min-[375px]:px-4 sm:px-6 sm:py-12 lg:px-10 lg:py-20">
 
@@ -54,11 +60,12 @@ export default function Testimonials() {
           >
             {/* Star Rating */}
             <div className="flex shrink-0 items-center gap-[3px] text-[17px] leading-5 text-[#FFB800]">
-              {Array.from({ length: 5 }).map((_, index) => (
-                <span key={index}><svg width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M5.33333 11.8958L8 10.3125L10.6875 11.8958L9.97917 8.89583L12.2917 6.91667L9.22917 6.64583L8 3.79167L6.77083 6.64583L3.70833 6.91667L6.04167 8.89583L5.33333 11.8958V11.8958M3.0625 15L4.375 9.45833L0 5.72917L5.75 5.22917L8 0L10.25 5.25L16 5.72917L11.625 9.45833L12.9375 15L8 12.0625L3.0625 15V15M8 8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625" fill="#FFD400"/>
-</svg>
-</span>
+              {Array.from({ length: item.rating }).map((_, index) => (
+                <span key={index}>
+                  <svg width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5.33333 11.8958L8 10.3125L10.6875 11.8958L9.97917 8.89583L12.2917 6.91667L9.22917 6.64583L8 3.79167L6.77083 6.64583L3.70833 6.91667L6.04167 8.89583L5.33333 11.8958V11.8958M3.0625 15L4.375 9.45833L0 5.72917L5.75 5.22917L8 0L10.25 5.25L16 5.72917L11.625 9.45833L12.9375 15L8 12.0625L3.0625 15V15M8 8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625V8.0625" fill="#FFD400"/>
+                  </svg>
+                </span>
               ))}
             </div>
 

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
@@ -155,33 +154,9 @@ function EnquiriesContent() {
     navigate(`/admin/enquiryDetail/${e._id}`);
   };
 
-  // Loading state
-  if (loading) {
-    return (
-      <div className="py-10 text-center text-sm text-slate-500">
-        Loading enquiries...
-      </div>
-    );
-  }
-
-  // Error state
-  if (error) {
-    return (
-      <div className="py-10 text-center">
-        <p className="mb-3 text-sm text-red-500">{error}</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="rounded-lg bg-[#0D141B] px-4 py-2 text-sm font-semibold text-white"
-        >
-          Try Again
-        </button>
-      </div>
-    );
-  }
-
   return (
     <div className="mx-auto max-w-auto">
-      {/* Tabs and Search */}
+      {/* Tabs and Search — always visible */}
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="flex gap-1 overflow-x-auto rounded-lg border border-slate-200 bg-white p-1">
           {TABS.map((t) => (
@@ -200,7 +175,7 @@ function EnquiriesContent() {
                   tab === t ? "text-[#C9A04A]" : "text-slate-400"
                 }
               >
-                {count(t)}
+                {loading ? "0" : count(t)}
               </span>
             </button>
           ))}
@@ -222,64 +197,82 @@ function EnquiriesContent() {
         </div>
       </div>
 
-      {/* Enquiries List */}
+      {/* Enquiries List — only this part shows loading / error */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <ul className="divide-y divide-slate-100">
-          {list.map((e) => (
-            <li key={e._id}>
-              <button
-                onClick={() => open(e)}
-                className="flex w-full items-center gap-4 px-5 py-4 text-left hover:bg-slate-50/70"
-              >
-                {/* Customer Initial */}
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 text-sm font-bold text-slate-600">
-                  {e.customerName?.[0] || "?"}
-                </span>
-
-                {/* Customer Details */}
-                <div className="min-w-0 flex-1">
-                  <p
-                    className={`truncate text-sm ${
-                      e.status === "Pending"
-                        ? "font-bold"
-                        : "font-semibold"
-                    }`}
-                  >
-                    {e.customerName}{" "}
-                    <span className="font-normal text-slate-500">
-                      · {e.companyName}
-                    </span>
-                  </p>
-
-                  <p className="truncate text-xs text-slate-500">
-                    {productSummary(e)} · {e.requirements}
-                  </p>
-                </div>
-
-                {/* Product Count */}
-                <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 md:block">
-                  {(e.items || []).length}{" "}
-                  {(e.items || []).length === 1
-                    ? "product"
-                    : "products"}
-                </span>
-
-                {/* Date */}
-                <span className="hidden text-xs text-slate-500 sm:block">
-                  {e.createdAt ? fmtDate(e.createdAt) : "-"}
-                </span>
-
-                {/* Status */}
-                <StatusPill status={e.status} />
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {list.length === 0 && (
-          <p className="p-10 text-center text-sm text-slate-500">
-            No enquiries found.
+        {loading ? (
+          <p className="py-10 text-center text-sm text-slate-500">
+            Loading enquiries...
           </p>
+        ) : error ? (
+          <div className="py-10 text-center">
+            <p className="mb-3 text-sm text-red-500">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="rounded-lg bg-[#0D141B] px-4 py-2 text-sm font-semibold text-white"
+            >
+              Try Again
+            </button>
+          </div>
+        ) : (
+          <>
+            <ul className="divide-y divide-slate-100">
+              {list.map((e) => (
+                <li key={e._id}>
+                  <button
+                    onClick={() => open(e)}
+                    className="flex w-full items-center gap-4 px-5 py-4 text-left hover:bg-slate-50/70"
+                  >
+                    {/* Customer Initial */}
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 text-sm font-bold text-slate-600">
+                      {e.customerName?.[0] || "?"}
+                    </span>
+
+                    {/* Customer Details */}
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={`truncate text-sm ${
+                          e.status === "Pending"
+                            ? "font-bold"
+                            : "font-semibold"
+                        }`}
+                      >
+                        {e.customerName}{" "}
+                        <span className="font-normal text-slate-500">
+                          · {e.companyName}
+                        </span>
+                      </p>
+
+                      <p className="truncate text-xs text-slate-500">
+                        {productSummary(e)} · {e.requirements}
+                      </p>
+                    </div>
+
+                    {/* Product Count */}
+                    <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 md:block">
+                      {(e.items || []).length}{" "}
+                      {(e.items || []).length === 1
+                        ? "product"
+                        : "products"}
+                    </span>
+
+                    {/* Date */}
+                    <span className="hidden text-xs text-slate-500 sm:block">
+                      {e.createdAt ? fmtDate(e.createdAt) : "-"}
+                    </span>
+
+                    {/* Status */}
+                    <StatusPill status={e.status} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            {list.length === 0 && (
+              <p className="p-10 text-center text-sm text-slate-500">
+                No enquiries found.
+              </p>
+            )}
+          </>
         )}
       </div>
     </div>
@@ -296,8 +289,15 @@ export default function AdminEnquiries() {
 
       <div className="mb-24 min-w-0 flex-1 px-4 py-4 sm:px-8 lg:mb-0 lg:py-5">
         <div className="mt-6">
-          <EnquiriesContent />
-        </div>
+  <div className="mb-5">
+    <h1 className="text-2xl font-bold tracking-tight">Enquiries</h1>
+    <p className="mt-1 text-sm text-slate-500">
+      Review customer enquiries and track their progress.
+    </p>
+  </div>
+
+  <EnquiriesContent />
+</div>
       </div>
     </div>
   );

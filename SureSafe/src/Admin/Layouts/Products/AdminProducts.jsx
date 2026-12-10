@@ -1151,6 +1151,7 @@ function ProductsContent() {
   return (
     <div className="mx-auto max-w-auto">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+        
         <div className="relative flex-1 sm:max-w-sm">
           <Search
             size={16}
@@ -1348,6 +1349,13 @@ export default function AdminProducts() {
 
       <div className="mb-24 min-w-0 flex-1 px-4 py-4 sm:px-8 lg:mb-0 lg:py-5">
         <div className="mt-6">
+          <div className="mb-5">
+            <h1 className="text-2xl font-bold tracking-tight">Products</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Add, edit and manage the products in your catalogue.
+            </p>
+          </div>
+
           <ProductsContent />
         </div>
       </div>

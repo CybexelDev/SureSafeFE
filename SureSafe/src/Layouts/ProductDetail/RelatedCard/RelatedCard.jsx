@@ -1,17 +1,80 @@
-// Layouts/ProductDetail/RelatedCard/RelatedCard.jsx
+
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PRODUCTS } from "../../../data1/Products";
+
 import ProductCard from "../../../Components/ProductCrad/ProductCard";
 import { useCart } from "../../../Context/CartContext";
+import { getProductsByCategory } from "../../../Api/userApi";
 
 export default function RelatedProducts({ product, limit = 4 }) {
   const { cart, addToCart, changeQty } = useCart();
 
-  const related = PRODUCTS
-    .filter((p) => p.id !== product.id && p.category === product.category)
-    .slice(0, limit);
+  const [related, setRelated] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  if (related.length === 0) return null;
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchRelatedProducts = async () => {
+      try {
+        setLoading(true);
+
+        const categoryId = product.categoryId || product.category?._id;
+
+        if (!categoryId) {
+          setRelated([]);
+          return;
+        }
+
+        const products = await getProductsByCategory(categoryId);
+
+        const relatedProducts = products
+          .filter((p) => String(p._id) !== String(product.id))
+          .slice(0, limit)
+          .map((p) => ({
+            id: p._id,
+            sku: p.sku,
+            name: p.label,
+            description: p.description || "",
+            price: Number(p.priceWithGst || 0),
+            image: p.images?.[0] || "",
+            images: p.images || [],
+            inStock: p.inStock ?? Number(p.stock) > 0,
+            stock: p.stock,
+            category: p.category?._id || p.category,
+            categoryName: p.category?.name || "",
+            brand: p.brand?._id || p.brand,
+            brandName: p.brand?.name || "",
+            availability: p.availability,
+            productTypes: Array.isArray(p.productTypes)
+              ? p.productTypes
+              : [],
+          }));
+
+        if (!cancelled) {
+          setRelated(relatedProducts);
+        }
+      } catch (error) {
+        console.error("Related products fetch error:", error);
+
+        if (!cancelled) {
+          setRelated([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchRelatedProducts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [product.id, product.categoryId, limit]);
+
+  if (loading || related.length === 0) return null;
 
   return (
     <section className="inter bg-[#F9F9FF] px-4 py-8 pb-10 sm:px-6 sm:py-10 lg:px-10 lg:py-10 lg:pb-[60px]">

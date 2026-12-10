@@ -65,14 +65,14 @@ export default function Hero() {
   {/* Buttons */}
   <div className="mt-5 flex flex-wrap items-center gap-2.5 jakarta sm:mt-10 sm:gap-3">
     <a
-      href="#featured"
-      className="flex items-center gap-2 rounded-full bg-[#4B0082] px-4 py-2.5 text-[12px] font-[700] leading-[21px] text-white transition hover:bg-[#3b0764] sm:px-6 sm:py-2.5 sm:text-[14px]"
-    >
-      Shop Now
-      <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M8.2125 6.075H0V4.725H8.2125L4.44375 0.95625L5.4 0L10.8 5.4L5.4 10.8L4.44375 9.84375L8.2125 6.075V6.075" fill="white"/>
-      </svg>
-    </a>
+  href="/shop"
+  className="flex items-center gap-2 rounded-full bg-[#4B0082] px-4 py-2.5 text-[12px] font-[700] leading-[21px] text-white transition hover:bg-[#3b0764] sm:px-6 sm:py-2.5 sm:text-[14px]"
+>
+  Shop Now
+  <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8.2125 6.075H0V4.725H8.2125L4.44375 0.95625L5.4 0L10.8 5.4L5.4 10.8L4.44375 9.84375L8.2125 6.075V6.075" fill="white"/>
+  </svg>
+</a>
 
     <a
       href="#categories"

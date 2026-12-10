@@ -26,6 +26,7 @@ const slugify = (value) =>
 
 export default function Navbar() {
   const { unseenCount } = useCart();
+  console.log("Navbar unseenCount:", unseenCount);
 
   const navigate = useNavigate();
   const { pathname, hash, key } = useLocation();

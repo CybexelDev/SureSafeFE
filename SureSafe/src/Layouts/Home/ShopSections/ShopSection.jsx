@@ -1,11 +1,13 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   getAllCategories,
   getFeaturedProducts,
 } from "../../../Api/userApi";
+
+import { useCart } from "../../../Context/CartContext";
 
 import sh1 from "../../../assets/home/sh1.jpg";
 import sh2 from "../../../assets/home/sh2.jpg";
@@ -42,13 +44,8 @@ export default function ShopSections({ onAddToCart }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // const toggleLike = (id) => {
-  //   setLiked((previous) =>
-  //     previous.includes(id)
-  //       ? previous.filter((item) => item !== id)
-  //       : [...previous, id]
-  //   );
-  // };
+  const navigate = useNavigate();
+  const { cart } = useCart();
 
   useEffect(() => {
     const fetchShopData = async () => {
@@ -98,6 +95,29 @@ export default function ShopSections({ onAddToCart }) {
     fetchShopData();
   }, []);
 
+  const handleCartClick = async (product) => {
+    const productId = product.id;
+    const isAlreadyInCart = Number(cart?.[productId] ?? 0) > 0;
+
+    if (isAlreadyInCart) {
+      navigate("/enquiryCart");
+      return;
+    }
+
+    if (typeof onAddToCart !== "function") {
+      console.error(
+        "onAddToCart is not provided. Pass your CartContext addToCart function from the parent component."
+      );
+      return;
+    }
+
+    try {
+      await onAddToCart(product);
+    } catch (error) {
+      console.error("Failed to add product to enquiry cart:", error);
+    }
+  };
+
   return (
     <>
       {/* 1. SHOP BY CATEGORY */}
@@ -114,24 +134,32 @@ export default function ShopSections({ onAddToCart }) {
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-8">
-          {categories.map((category, index) => (
-            <a
-              key={category.id}
-              href="#"
-              className="flex flex-col rounded-[8px] border border-[#E5E7EB] bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <img
-                src={category.img}
-                alt={category.name}
-                loading="lazy"
-                className="aspect-[4/3] w-full rounded-[6px] bg-gray-100 object-cover"
-              />
-              <p className="jakarta mt-5 pb-1 text-center text-[13px] font-[700] leading-[16.25px] text-[#4B0082] sm:mt-8">
-                {category.name}
-              </p>
-            </a>
-          ))}
-        </div>
+  {categories.map((category) => {
+    const id = category._id || category.id;
+    const slug =
+      category.slug ||
+      category.name?.toLowerCase().replace(/\s+/g, "-") ||
+      id;
+
+    return (
+      <Link
+        key={id}
+        to={`/shop/${slug}`}
+        className="flex flex-col rounded-[8px] border border-[#E5E7EB] bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+      >
+        <img
+          src={category.img}
+          alt={category.name}
+          loading="lazy"
+          className="aspect-[4/3] w-full rounded-[6px] bg-gray-100 object-cover"
+        />
+        <p className="jakarta mt-5 pb-1 text-center text-[13px] font-[700] leading-[16.25px] text-[#4B0082] sm:mt-8">
+          {category.name}
+        </p>
+      </Link>
+    );
+  })}
+</div>
       </section>
 
       {/* 2. PROMO BANNERS */}
@@ -156,7 +184,7 @@ export default function ShopSections({ onAddToCart }) {
           <div className="jakarta max-w-[448px]">
             <span className="flex items-center gap-2 text-[11px] font-[800] uppercase leading-[16.5px] tracking-[0.55px] text-[#ffd400]">
               <svg width="24" height="23" viewBox="0 0 24 23" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M8.23785 22.75L6.17951 19.2788L2.26372 18.4144L2.64965 14.4083L0 11.375L2.64965 8.34392L2.26372 4.33785L6.17951 3.47344L8.23785 0L11.9167 1.57986L15.5955 0L17.6561 3.47344L21.5696 4.33785L21.1837 8.34392L23.8333 11.375L21.1837 14.4083L21.5696 18.4144L17.6561 19.2788L15.5955 22.75L11.9167 21.1701L8.23785 22.75V22.75M9.14288 20.0394L11.9167 18.8455L14.7469 20.0394L16.2884 17.4304L19.2833 16.7172L19.008 13.6681L21.0279 11.375L19.008 9.02778L19.2833 5.97865L16.2884 5.31963L14.6927 2.7106L11.9167 3.90453L9.08646 2.7106L7.54497 5.31963L4.55001 5.97865L4.82536 9.02778L2.8054 11.375L4.82536 13.6683L4.55001 16.7713L7.54497 17.4304L9.14288 20.0394V20.0394M11.9167 11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375M10.7769 15.2005L16.9 9.08195L15.4082 7.54947L10.7769 12.1762L8.42744 9.86736L6.93333 11.3592L10.7769 15.2005V15.2005" fill="#FFD400"/>
+                <path d="M8.23785 22.75L6.17951 19.2788L2.26372 18.4144L2.64965 14.4083L0 11.375L2.64965 8.34392L2.26372 4.33785L6.17951 3.47344L8.23785 0L11.9167 1.57986L15.5955 0L17.6561 3.47344L21.5696 4.33785L21.1837 8.34392L23.8333 11.375L21.1837 14.4083L21.5696 18.4144L17.6561 19.2788L15.5955 22.75L11.9167 21.1701L8.23785 22.75V22.75M9.14288 20.0394L11.9167 18.8455L14.7469 20.0394L16.2884 17.4304L19.2833 16.7172L19.008 13.6681L21.0279 11.375L19.008 9.02778L19.2833 5.97865L16.2884 5.31963L14.6927 2.7106L11.9167 3.90453L9.08646 2.7106L7.54497 5.31963L4.55001 5.97865L4.82536 9.02778L2.8054 11.375L4.82536 13.6683L4.55001 16.7713L7.54497 17.4304L9.14288 20.0394V20.0394M11.9167 11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375V11.375M10.7769 15.2005L16.9 9.08195L15.4082 7.54947L10.7769 12.1762L8.42744 9.86736L6.93333 11.3592L10.7769 15.2005V15.2005" fill="#FFD400"/>
               </svg>
               Certified Vendor
             </span>
@@ -226,7 +254,7 @@ export default function ShopSections({ onAddToCart }) {
           <span className="hidden h-[2px] flex-1 bg-[#4B0082] sm:block" />
 
           <Link
-            to="/shop/safety-products"
+            to="/shop"
             className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#4B0082] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#3b0764] sm:ml-0 sm:px-4 sm:text-[13px]"
           >
             View All Products
@@ -253,6 +281,7 @@ export default function ShopSections({ onAddToCart }) {
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
             {products.map((p) => {
               const isLiked = liked.includes(p.id);
+              const isInCart = Number(cart?.[p.id] ?? 0) > 0;
 
               return (
                 <article
@@ -266,7 +295,6 @@ export default function ShopSections({ onAddToCart }) {
                       loading="lazy"
                       className="aspect-[3/2] w-full rounded-md bg-gray-100 object-cover"
                     />
-                    
                   </div>
 
                   <h3 className="mt-3 text-center text-[13px] font-[700] leading-[19.5px] text-[#1F2937]">
@@ -278,13 +306,29 @@ export default function ShopSections({ onAddToCart }) {
                   </p>
 
                   <button
-                    onClick={() => onAddToCart?.(p)}
-                    className="mt-[10px] flex w-full cursor-pointer items-center justify-center gap-1 rounded-md bg-[#4B0082] py-[6px] text-[12px] font-[700] leading-[18px] text-white transition hover:bg-[#3b0764] active:scale-[0.98]"
+                    type="button"
+                    onClick={() => handleCartClick(p)}
+                    className={`mt-auto mt-[10px] flex w-full cursor-pointer items-center justify-center gap-1 rounded-md py-[6px] text-[12px] font-[700] leading-[18px] text-white transition active:scale-[0.98] ${
+                      isInCart
+                        ? "bg-[#00B151] hover:bg-green-600"
+                        : "bg-[#4B0082] hover:bg-[#3b0764]"
+                    }`}
                   >
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M3.37168 12C3.06139 12 2.79688 11.8895 2.57812 11.6686C2.35938 11.4476 2.25 11.182 2.25 10.8717C2.25 10.5614 2.36048 10.2969 2.58144 10.0781C2.80241 9.85938 3.06803 9.75 3.37832 9.75C3.68861 9.75 3.95312 9.86048 4.17188 10.0814C4.39062 10.3024 4.5 10.568 4.5 10.8783C4.5 11.1886 4.38952 11.4531 4.16856 11.6719C3.94759 11.8906 3.68197 12 3.37168 12V12M10.1217 12C9.81139 12 9.54688 11.8895 9.32812 11.6686C9.10938 11.4476 9 11.182 9 10.8717C9 10.5614 9.11048 10.2969 9.33144 10.0781C9.55241 9.85938 9.81803 9.75 10.1283 9.75C10.4386 9.75 10.7031 9.86048 10.9219 10.0814C11.1406 10.3024 11.25 10.568 11.25 10.8783C11.25 11.1886 11.1395 11.4531 10.9186 11.6719C10.6976 11.8906 10.432 12 10.1217 12V12M3.20312 2.625L4.5 5.625H9.20312V5.625V5.625L10.4844 2.625V2.625V2.625H3.20312V2.625M2.71875 1.5H11.625C11.7708 1.5 11.8776 1.55729 11.9453 1.67188C12.013 1.78646 12.0208 1.90625 11.9688 2.03125L10.2286 6.06024C10.1387 6.27008 10.0026 6.4375 9.82031 6.5625C9.63802 6.6875 9.43229 6.75 9.20312 6.75H4.20312L3.54688 7.875V7.875V7.875H11.25V9H3.5625C3.11458 9 2.78385 8.81171 2.57031 8.43512C2.35677 8.05853 2.35938 7.68432 2.57812 7.3125L3.39062 5.90625L1.34375 1.125H0V0H2.07812L2.71875 1.5V1.5M4.5 5.625V5.625H9.20312V5.625V5.625V5.625H4.5V5.625" fill="white"/>
-                    </svg>
-                    Add to Enquiry Cart
+                    {isInCart ? (
+  <>
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3.37168 12C3.06139 12 2.79688 11.8895 2.57812 11.6686C2.35938 11.4476 2.25 11.182 2.25 10.8717C2.25 10.5614 2.36048 10.2969 2.58144 10.0781C2.80241 9.85938 3.06803 9.75 3.37832 9.75C3.68861 9.75 3.95312 9.86048 4.17188 10.0814C4.39062 10.3024 4.5 10.568 4.5 10.8783C4.5 11.1886 4.38952 11.4531 4.16856 11.6719C3.94759 11.8906 3.68197 12 3.37168 12V12M10.1217 12C9.81139 12 9.54688 11.8895 9.32812 11.6686C9.10938 11.4476 9 11.182 9 10.8717C9 10.5614 9.11048 10.2969 9.33144 10.0781C9.55241 9.85938 9.81803 9.75 10.1283 9.75C10.4386 9.75 10.7031 9.86048 10.9219 10.0814C11.1406 10.3024 11.25 10.568 10.9186 11.6719C10.6976 11.8906 10.432 12 10.1217 12V12M3.20312 2.625L4.5 5.625H9.20312V5.625V5.625L10.4844 2.625V2.625V2.625H3.20312V2.625M2.71875 1.5H11.625C11.7708 1.5 11.8776 1.55729 11.9453 1.67188C12.013 1.78646 12.0208 1.90625 11.9688 2.03125L10.2286 6.06024C10.1387 6.27008 10.0026 6.4375 9.82031 6.5625C9.63802 6.6875 9.43229 6.75 9.20312 6.75H4.20312L3.54688 7.875V7.875V7.875H11.25V9H3.5625C3.11458 9 2.78385 8.81171 2.57031 8.43512C2.35677 8.05853 2.35938 7.68432 2.57812 7.3125L3.39062 5.90625L1.34375 1.125H0V0H2.07812L2.71875 1.5V1.5M4.5 5.625V5.625H9.20312V5.625V5.625V5.625H4.5V5.625" fill="white"/>
+    </svg>
+    View Cart
+  </>
+): (
+                      <>
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M3.37168 12C3.06139 12 2.79688 11.8895 2.57812 11.6686C2.35938 11.4476 2.25 11.182 2.25 10.8717C2.25 10.5614 2.36048 10.2969 2.58144 10.0781C2.80241 9.85938 3.06803 9.75 3.37832 9.75C3.68861 9.75 3.95312 9.86048 4.17188 10.0814C4.39062 10.3024 4.5 10.568 4.5 10.8783C4.5 11.1886 4.38952 11.4531 4.16856 11.6719C3.94759 11.8906 3.68197 12 3.37168 12V12M10.1217 12C9.81139 12 9.54688 11.8895 9.32812 11.6686C9.10938 11.4476 9 11.182 9 10.8717C9 10.5614 9.11048 10.2969 9.33144 10.0781C9.55241 9.85938 9.81803 9.75 10.1283 9.75C10.4386 9.75 10.7031 9.86048 10.9219 10.0814C11.1406 10.3024 11.25 10.568 10.9186 11.6719C10.6976 11.8906 10.432 12 10.1217 12V12M3.20312 2.625L4.5 5.625H9.20312V5.625V5.625L10.4844 2.625V2.625V2.625H3.20312V2.625M2.71875 1.5H11.625C11.7708 1.5 11.8776 1.55729 11.9453 1.67188C12.013 1.78646 12.0208 1.90625 11.9688 2.03125L10.2286 6.06024C10.1387 6.27008 10.0026 6.4375 9.82031 6.5625C9.63802 6.6875 9.43229 6.75 9.20312 6.75H4.20312L3.54688 7.875V7.875V7.875H11.25V9H3.5625C3.11458 9 2.78385 8.81171 2.57031 8.43512C2.35677 8.05853 2.35938 7.68432 2.57812 7.3125L3.39062 5.90625L1.34375 1.125H0V0H2.07812L2.71875 1.5V1.5M4.5 5.625V5.625H9.20312V5.625V5.625V5.625H4.5V5.625" fill="white"/>
+                        </svg>
+                        Add to Enquiry Cart
+                      </>
+                    )}
                   </button>
                 </article>
               );

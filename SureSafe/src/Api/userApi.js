@@ -109,6 +109,12 @@ export const clearCart = async () => {
   return res.data.cart;
 };
 
+export const getProductsByCategory = async (categoryId) => {
+  const res = await api.get("/products", {
+    params: {
+      category: categoryId,
+    },
+  });
 
-
-
+  return res.data.products;
+};

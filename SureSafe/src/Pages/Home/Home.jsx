@@ -6,13 +6,15 @@ import ShopSections from '../../Layouts/Home/ShopSections/ShopSection'
 import WhyChoose from '../../Layouts/Home/WhyChoose/WhyChoose'
 import EssentialsBulk from '../../Layouts/Home/EssentialBulk/EssentialBulk'
 import Testimonials from '../../Layouts/Home/Testimonials/Testimonial'
+import { useCart } from '../../Context/CartContext'
 
 function Home() {
+  const { addToCart } = useCart();
   return (
     <div className='bg-[#F9F9FF]'>
         <Navbar />
         <Hero />
-        <ShopSections />
+<ShopSections onAddToCart={addToCart} />
         <WhyChoose />
         <EssentialsBulk />
         <Testimonials />

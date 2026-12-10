@@ -101,3 +101,29 @@ export const deleteProduct = async (id) => {
 };
 
 
+
+// Get all testimonials
+export const getAllTestimonials = async () => {
+  const res = await adminApi.get("/testimonials");
+  return res.data.testimonials;
+};
+
+// Create testimonial
+export const createTestimonial = async (data) => {
+  const res = await adminApi.post("/testimonials", data);
+  return res.data.testimonial;
+};
+
+// Update testimonial
+export const updateTestimonial = async (id, data) => {
+  const res = await adminApi.put(`/testimonials/${id}`, data);
+  return res.data.testimonial;
+};
+
+// Delete testimonial
+export const deleteTestimonial = async (id) => {
+  const res = await adminApi.delete(`/testimonials/${id}`);
+  return res.data;
+};
+
+

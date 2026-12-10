@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useState,
+  useCallback,
 } from "react";
 
 import {
@@ -30,7 +31,7 @@ const read = (key, fallback) => {
   }
 };
 
-// Convert backend cart items into { productId: quantity }
+// Convert backend cart into { productId: quantity }
 const mapCartToState = (backendCart, fallback = {}) => {
   if (!backendCart) return fallback;
 
@@ -56,7 +57,7 @@ const mapCartToState = (backendCart, fallback = {}) => {
     const quantity = Number(item.quantity || 0);
 
     if (productId && quantity > 0) {
-      cartState[productId] = quantity;
+      cartState[String(productId)] = quantity;
     }
   });
 
@@ -70,7 +71,7 @@ export function CartProvider({ children }) {
   // Products already seen on cart page
   const [seen, setSeen] = useState(() => read("cartSeen", []));
 
-  // Fetch backend cart when the app loads
+  // Fetch backend cart when app loads
   useEffect(() => {
     let active = true;
 
@@ -81,6 +82,7 @@ export function CartProvider({ children }) {
         if (!active) return;
 
         const updatedCart = mapCartToState(backendCart, {});
+
         setCart(updatedCart);
       } catch (error) {
         console.error("Failed to fetch cart:", error);
@@ -99,14 +101,14 @@ export function CartProvider({ children }) {
     try {
       localStorage.setItem("cart", JSON.stringify(cart));
       localStorage.setItem("cartSeen", JSON.stringify(seen));
-    } catch {
-      // Cart continues working until refresh
+    } catch (error) {
+      console.error("Failed to save cart data:", error);
     }
   }, [cart, seen]);
 
-  // Add product to backend cart
+  // Add product
   const addToCart = async (product) => {
-    const productId = product.id || product._id;
+    const productId = String(product.id || product._id || "");
     const quantity = minQty(product);
 
     if (!productId) {
@@ -127,6 +129,11 @@ export function CartProvider({ children }) {
 
         return mapCartToState(backendCart, fallback);
       });
+
+      // Mark this product as unseen again
+      setSeen((prev) =>
+        prev.filter((id) => String(id) !== productId)
+      );
     } catch (error) {
       console.error("Add to cart API error:", error);
       throw error;
@@ -135,7 +142,7 @@ export function CartProvider({ children }) {
 
   // Increase or decrease product quantity
   const changeQty = async (product, delta) => {
-    const productId = product.id || product._id;
+    const productId = String(product.id || product._id || "");
 
     if (!productId) {
       throw new Error("Product ID is missing");
@@ -156,8 +163,8 @@ export function CartProvider({ children }) {
           return mapCartToState(backendCart, fallback);
         });
 
-        setSeen((currentSeen) =>
-          currentSeen.filter((id) => id !== productId)
+        setSeen((prev) =>
+          prev.filter((id) => String(id) !== productId)
         );
 
         return;
@@ -184,23 +191,30 @@ export function CartProvider({ children }) {
 
   // Remove product
   const removeFromCart = async (product) => {
-    const productId =
+    const productId = String(
       typeof product === "object"
-        ? product.id || product._id
-        : product;
+        ? product.id || product._id || ""
+        : product || ""
+    );
+
+    if (!productId) {
+      throw new Error("Product ID is missing");
+    }
 
     try {
       const backendCart = await removeCartItem(productId);
 
       setCart((currentCart) => {
         const fallback = { ...currentCart };
+
         delete fallback[productId];
 
         return mapCartToState(backendCart, fallback);
       });
 
-      setSeen((currentSeen) =>
-        currentSeen.filter((id) => id !== productId)
+      // Remove product from seen list
+      setSeen((prev) =>
+        prev.filter((id) => String(id) !== productId)
       );
     } catch (error) {
       console.error("Remove cart API error:", error);
@@ -228,10 +242,10 @@ export function CartProvider({ children }) {
     (id) => !seen.includes(id)
   ).length;
 
-  // Called when cart page opens
-  const markCartSeen = () => {
+  // Mark current cart products as seen
+  const markCartSeen = useCallback(() => {
     setSeen(Object.keys(cart));
-  };
+  }, [cart]);
 
   return (
     <CartContext.Provider

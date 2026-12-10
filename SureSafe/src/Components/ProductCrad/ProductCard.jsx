@@ -67,7 +67,7 @@ export default function ProductCard({
             alt={product.name}
             loading="lazy"
             onError={() => setImgOk(false)}
-            className="absolute inset-0 h-full w-full object-contain p-4"
+            className="absolute inset-0 h-full w-full object-cover p-4"
           />
         ) : (
           <div className="grid h-full w-full place-items-center text-[#4B0082]/30">

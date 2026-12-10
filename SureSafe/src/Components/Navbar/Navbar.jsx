@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -7,8 +6,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../../Context/CartContext";
-import { PRODUCTS } from "../../data1/Products";
-import { getAllCategories } from "../../Api/userApi";
+import { getAllCategories, getAllProducts } from "../../Api/userApi";
 
 /*
   MOBILE-ONLY CHANGES in this file use `max-md:` / `max-sm:` classes,
@@ -24,9 +22,18 @@ const slugify = (value) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+// Backend uses `label` for the product name
+const productName = (p) => p.label || p.name || "";
+
+// Category page URL for a product
+const categoryPath = (p) => {
+  const cat = p.category;
+  const slug = cat?.slug || slugify(cat?.name || "");
+  return slug ? `/shop/${slug}` : "/shop";
+};
+
 export default function Navbar() {
   const { unseenCount } = useCart();
-  console.log("Navbar unseenCount:", unseenCount);
 
   const navigate = useNavigate();
   const { pathname, hash, key } = useLocation();
@@ -38,6 +45,10 @@ export default function Navbar() {
   // Dynamic categories
   const [shopCategories, setShopCategories] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
+
+  // Search results from backend
+  const [results, setResults] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(false);
 
   // Fetch all categories from backend
   useEffect(() => {
@@ -66,11 +77,57 @@ export default function Navbar() {
     fetchCategories();
   }, []);
 
+  // Search products on the backend (waits 300ms after typing stops)
+  useEffect(() => {
+    const keyword = search.trim();
+
+    if (!keyword) {
+      setResults([]);
+      setProductsLoading(false);
+      return;
+    }
+
+    setProductsLoading(true);
+    let ignore = false;
+
+    const timer = setTimeout(async () => {
+      try {
+        const products = await getAllProducts(keyword);
+
+        // Keep only products whose name matches (ignore SKU matches)
+        const byName = (Array.isArray(products) ? products : []).filter((p) => {
+  const keywordLower = keyword.toLowerCase();
+
+  return (
+    p.label?.toLowerCase().includes(keywordLower) ||
+    p.sku?.toLowerCase().includes(keywordLower)
+  );
+});
+
+if (!ignore) setResults(byName.slice(0, 8));
+
+        if (!ignore) setResults(byName.slice(0, 8));
+      } catch (error) {
+        console.error("Product search failed:", error);
+        if (!ignore) setResults([]);
+      } finally {
+        if (!ignore) setProductsLoading(false);
+      }
+    }, 300);
+
+    // Cancel the timer and ignore old responses when the keyword changes
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [search]);
+
   // Dynamic navbar menu items
   const menuItems = [
     { name: "Home", path: "/" },
     {
-      name: "Shop",path:"/shop"
+      name: "Shop",
+      path: "/shop",
       // dropdown: shopCategories.map((cat) => {
       //   const categoryName = cat.name || cat.label || "Category";
 
@@ -137,40 +194,34 @@ export default function Navbar() {
 
   /* ---------- Search ---------- */
 
-  const results = search.trim()
-    ? PRODUCTS.filter((p) =>
-        p.name.toLowerCase().includes(search.trim().toLowerCase())
-      ).slice(0, 8)
-    : [];
-
   // Enter key → open Shop page with search word
   const handleSearchSubmit = (e) => {
     e.preventDefault();
 
-    if (!search.trim()) return;
+    const keyword = search.trim();
+    if (!keyword) return;
 
-    navigate(
-      `/shop/safety-products?q=${encodeURIComponent(search.trim())}`
-    );
+    const base = results[0] ? categoryPath(results[0]) : "/shop";
+    navigate(`${base}?q=${encodeURIComponent(keyword)}`);
   };
 
   const searchResults = search.trim() && (
     <ul className="absolute left-0 right-0 top-full z-[60] mt-1 max-h-72 overflow-y-auto rounded-[6px] border border-[#E5E7EB] bg-white py-1 shadow-lg jakarta text-[14px]">
-      {results.length ? (
+      {productsLoading ? (
+        <li className="px-4 py-2 text-[#6B7280]">Loading products...</li>
+      ) : results.length ? (
         results.map((p) => (
-          <li key={p.id}>
+          <li key={p._id}>
             <Link
-              to={`/shop/safety-products?q=${encodeURIComponent(p.name)}`}
+              to={`${categoryPath(p)}?q=${encodeURIComponent(productName(p))}`}
               className="block px-4 py-2 text-[#0D1B2A] hover:bg-[#F5EEFF]"
             >
-              {p.name}
+              {productName(p)}
             </Link>
           </li>
         ))
       ) : (
-        <li className="px-4 py-2 text-[#6B7280]">
-          No products found
-        </li>
+        <li className="px-4 py-2 text-[#6B7280]">No products found</li>
       )}
     </ul>
   );

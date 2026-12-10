@@ -14,8 +14,10 @@ export const getFeaturedProducts = async () => {
 
 
 // Get all active products
-export const getAllProducts = async () => {
-  const res = await api.get("/products");
+export const getAllProducts = async (search = "") => {
+  const res = await api.get("/products", {
+    params: search ? { search } : {},
+  });
   return res.data.products;
 };
 

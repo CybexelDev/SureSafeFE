@@ -29,7 +29,6 @@ import { useCart } from "../../../Context/CartContext";
 const PER_PAGE = 12;
 
 const SORTS = {
-  popularity: { label: "Popularity", fn: () => 0 },
   "price-asc": {
     label: "Price: Low to High",
     fn: (a, b) => a.price - b.price,
@@ -110,7 +109,7 @@ export default function ShopSec() {
   const [applied, setApplied] = useState(EMPTY_FILTERS);
 
   // UI states
-  const [sort, setSort] = useState("popularity");
+const [sort, setSort] = useState("price-asc");
   const [view, setView] = useState("grid");
   const [page, setPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);

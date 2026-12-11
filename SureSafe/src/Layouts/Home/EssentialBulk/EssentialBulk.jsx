@@ -137,7 +137,7 @@ export default function EssentialsBulk() {
           </p>
 
           <div className="mt-6 flex flex-col items-stretch gap-3 min-[480px]:flex-row min-[480px]:flex-wrap min-[480px]:items-center">
-            <a
+            {/* <a
               href="#"
               className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#ffd400] px-5 py-3 text-center text-[13px] font-[800] text-[#36005E] transition hover:brightness-95 sm:px-6 sm:text-[14px]"
             >
@@ -145,7 +145,7 @@ export default function EssentialsBulk() {
 <path d="M0 10.8V0L13.5 5.4L0 10.8V10.8M1.35 8.79375L9.8625 5.4L1.35 2.00625V4.05L5.4 5.4L1.35 6.75V8.79375V8.79375M1.35 8.79375V5.4V2.00625V4.05V4.05V6.75V6.75V8.79375V8.79375" fill="#36005E"/>
 </svg>
 
-            </a>
+            </a> */}
             <a
               href={WHATSAPP_URL}
               target="_blank"

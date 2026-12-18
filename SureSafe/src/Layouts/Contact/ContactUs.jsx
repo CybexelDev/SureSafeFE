@@ -309,7 +309,7 @@ export default function ContactUs() {
           <button
             type="submit"
             disabled={sending}
-            className="disabled:cursor-not-allowed disabled:opacity-70 mt-4 flex px-10 py-3 items-center justify-center gap-1 rounded-[8px] bg-[#34005f] text-[14px] max-sm:w-full font-bold text-white transition hover:bg-[#46107c]"
+            className="disabled:cursor-not-allowed disabled:opacity-70 mt-4 flex px-10 py-3 items-center cursor-pointer justify-center gap-1 rounded-[8px] bg-[#34005f] text-[14px] max-sm:w-full font-bold text-white transition hover:bg-[#46107c]"
           >
             {sending ? "Sending..." : "Send Enquiry"}
 

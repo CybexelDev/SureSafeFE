@@ -37,7 +37,7 @@ export default function SuccessModal({
   submissionTime = "",               // ISO date (confirmation.submissionTime)
   status = "",                       // e.g. "Pending" (confirmation.status)
   onClose,                           // called when the background is clicked
-  phoneDisplay = "+91 94470 00000",  // shown at the bottom
+  phoneDisplay = "+91 70125 17515",  // shown at the bottom
   shopTo = "/shop/safety-products",
 }) {
   const [copied, setCopied] = useState(false);

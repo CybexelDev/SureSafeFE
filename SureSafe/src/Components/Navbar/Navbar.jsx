@@ -289,6 +289,8 @@ Looking forward to your response. Thank you!`;
   className="h-11 w-11 shrink-0 rounded-[8px] object-contain sm:h-[46px] sm:w-[46px] max-sm:h-9 max-sm:w-9"
 />
 
+
+
           <span className="jakarta">
             <span className="block text-[16px] font-[800] tracking-[-0.6px] leading-[24px] text-[#4B0082] sm:text-[24px] max-sm:text-[15px]">
               SURE SAFE

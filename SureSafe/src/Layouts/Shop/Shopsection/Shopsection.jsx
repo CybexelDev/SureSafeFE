@@ -365,11 +365,11 @@ const [sort, setSort] = useState("price-asc");
 
               <ChevronRight size={10} />
 
-              <Link to="/shop" className="hover:text-[#4B0082]">
+              {/* <Link to="/shop" className="hover:text-[#4B0082]">
                 Shop
-              </Link>
+              </Link> */}
 
-              <ChevronRight size={10} />
+              {/* <ChevronRight size={10} /> */}
 
               <span className="inter font-[700] text-[#34005F]">{title}</span>
             </nav>

@@ -286,7 +286,7 @@ Looking forward to your response. Thank you!`;
          <img
   src={logo}
   alt="SureSafe Logo"
-  className="h-11 w-11 shrink-0 rounded-[8px] object-contain sm:h-[44px] sm:w-[44px] max-sm:h-9 max-sm:w-9"
+  className="h-11 w-11 shrink-0 rounded-[8px] object-contain sm:h-[46px] sm:w-[46px] max-sm:h-9 max-sm:w-9"
 />
 
           <span className="jakarta">

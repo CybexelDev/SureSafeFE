@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, BadgeCheck } from "lucide-react";
-import hero1 from "../../../assets/home/hero.jpg";
-import hero2 from "../../../assets/home/hero.jpg";
 import hero3 from "../../../assets/home/hero.jpg";
+import hero2 from "../../../assets/home/hero2.png";
+import hero1 from "../../../assets/home/hero3.png";
 
 
 /* Put these images in /public/images (or change the paths / import them from src/assets).

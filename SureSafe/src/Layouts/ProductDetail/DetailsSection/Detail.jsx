@@ -32,7 +32,7 @@ export default function ProductDetail() {
   const [error, setError] = useState("");
 
   const [activeImg, setActiveImg] = useState(0);
-  const [qty, setQty] = useState(10);
+  const [qty, setQty] = useState(1);
   const [zoom, setZoom] = useState(false);
 
   // Fetch products from backend
@@ -94,7 +94,7 @@ export default function ProductDetail() {
             foundProduct.inStock ??
             Number(foundProduct.stock ?? 0) > 0,
           stock: Number(foundProduct.stock ?? 0),
-          moq: Math.max(10, Number(foundProduct.moq) || 0),
+moq: Math.max(1, Number(foundProduct.moq) || 1),
           productTypes: foundProduct.productTypes || [],
           specs: foundProduct.specs || {},
         };
@@ -124,7 +124,7 @@ export default function ProductDetail() {
     };
   }, [id]);
 
-  const moq = product?.moq || 10;
+const moq = product?.moq || 1;
 
   useEffect(() => {
     setActiveImg(0);
@@ -194,7 +194,7 @@ const specs = Array.isArray(product.specifications)
       await changeQty(product, qty);
     } else {
       // First time adding product
-      await addToCart(product);
+      await addToCart(product,qty);
 
       // Add extra quantity above MOQ
       const extra = qty - moq;
@@ -318,26 +318,27 @@ const specs = Array.isArray(product.specifications)
 
               {/* thumbnails */}
               {images.length > 1 && (
-                <div className="mt-3 grid grid-cols-4 gap-2">
-                  {images.slice(0, 4).map((src, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setActiveImg(i)}
-                      className={`rounded-lg bg-white p-1.5 shadow-sm ring-2 sm:p-2 ${
-                        i === activeImg
-                          ? "ring-[#34005F]"
-                          : "ring-transparent"
-                      }`}
-                    >
-                      <img
-                        src={src}
-                        alt=""
-                        className="w-full rounded object-contain"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
+  <div className="mt-3 grid grid-cols-2 gap-2 min-[400px]:grid-cols-3 sm:grid-cols-4 sm:gap-3">
+    {images.slice(0, 4).map((src, i) => (
+      <button
+        key={i}
+        type="button"
+        onClick={() => setActiveImg(i)}
+        className={`flex w-full items-center justify-center overflow-hidden rounded-lg bg-white p-2 shadow-sm ring-2 transition-all ${
+          i === activeImg
+            ? "ring-[#34005F]"
+            : "ring-transparent hover:ring-[#CDC3D2]"
+        }`}
+      >
+        <img
+          src={src}
+          alt={`${product.name} view ${i + 1}`}
+          className="h-20 w-full cursor-pointer object-contain min-[400px]:h-24 sm:h-24 md:h-28 lg:h-24 xl:h-28"
+        />
+      </button>
+    ))}
+  </div>
+)}
 
               {/* trust strip */}
               <div className="mt-3 grid gap-2 rounded-xl bg-white p-3 shadow-sm sm:grid-cols-2">
@@ -378,7 +379,7 @@ const specs = Array.isArray(product.specifications)
 
               {/* rating + stock */}
               <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
-                {product.rating && (
+                {/* {product.rating && (
                   <>
                     <div className="flex gap-0.5">
                       {[1, 2, 3, 4, 5].map((n) => (
@@ -396,7 +397,7 @@ const specs = Array.isArray(product.specifications)
                     </span>
                     <span className="mx-1 h-5 w-px bg-gray-300" />
                   </>
-                )}
+                )} */}
 
                 <span
                   className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-[600] ${
@@ -448,39 +449,43 @@ const specs = Array.isArray(product.specifications)
               {/* quantity + buttons */}
               <div className="mt-6 rounded-xl bg-white p-3 shadow-sm sm:p-5">
                 <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex items-center gap-1 rounded-lg bg-[#F6F3FF] p-1">
-                    <button
-                      onClick={() => setQty(Math.max(moq, qty - 1))}
-                      aria-label="Decrease quantity"
-                      className="grid h-9 w-9 place-items-center rounded-md bg-white shadow-sm"
-                    >
-                      <Minus size={14} />
-                    </button>
 
-                    <span className="w-14 text-center text-[15px] font-[700]">
-                      {qty}
-                    </span>
+  <div className="flex items-center gap-1 rounded-lg bg-[#F6F3FF] p-1">
 
-                    <button
-                      onClick={() => setQty(qty + 1)}
-                      aria-label="Increase quantity"
-                      className="grid h-9 w-9 place-items-center rounded-md bg-white shadow-sm"
-                    >
-                      <Plus size={14} />
-                    </button>
-                  </div>
+    <button
+      type="button"
+      onClick={() => setQty((prev) => Math.max(moq, prev - 1))}
+      disabled={qty <= moq}
+      className="grid h-9 w-9 place-items-center rounded-md bg-white shadow-sm disabled:opacity-40"
+    >
+      <Minus size={14} />
+    </button>
 
-                  <span className="text-[11px] font-[600] text-[#4B4450] sm:text-[12px]">
-                    {product.carton && `Standard carton: ${product.carton} units `}
-                    (MOQ: {moq} {moq === 1 ? "unit" : "units"})
-                  </span>
-                </div>
+    <span className="w-14 text-center text-[15px] font-[700]">
+      {qty}
+    </span>
+
+    <button
+      type="button"
+      onClick={() => setQty((prev) => prev + 1)}
+      className="grid h-9 w-9 place-items-center rounded-md bg-white shadow-sm"
+    >
+      <Plus size={14} />
+    </button>
+
+  </div>
+
+  <span className="text-[11px] font-[600] text-[#4B4450] sm:text-[12px]">
+    (MOQ: {moq} {moq === 1 ? "unit" : "units"})
+  </span>
+
+</div>
 
                 <button
                   type="button"
                   onClick={handleAdd}
                   disabled={!inStock}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-[#34005F] py-3 text-[12px] font-[600] uppercase text-white transition hover:bg-[#4B0082] disabled:opacity-50 sm:py-4 sm:text-[14px]"
+                  className="mt-5 flex cursor-pointer w-full items-center justify-center gap-2 rounded-lg bg-[#34005F] py-3 text-[12px] font-[600] uppercase text-white transition hover:bg-[#4B0082] disabled:opacity-50 sm:py-4 sm:text-[14px]"
                 >
                   <svg width="14" height="17" viewBox="0 0 14 17" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M1.66667 16.6667C1.20833 16.6667 0.815972 16.5035 0.489583 16.1771C0.163194 15.8507 0 15.4583 0 15V5C0 4.54167 0.163194 4.14931 0.489583 3.82292C0.815972 3.49653 1.20833 3.33333 1.66667 3.33333H3.33333V3.33333C3.33333 2.41667 3.65972 1.63194 4.3125 0.979167C4.96528 0.326389 5.75 0 6.66667 0C7.58333 0 8.36806 0.326389 9.02083 0.979167C9.67361 1.63194 10 2.41667 10 3.33333V3.33333H11.6667C12.125 3.33333 12.5174 3.49653 12.8438 3.82292C13.1701 4.14931 13.3333 4.54167 13.3333 5V15C13.3333 15.4583 13.1701 15.8507 12.8438 16.1771C12.5174 16.5035 12.125 16.6667 11.6667 16.6667H1.66667V16.6667M1.66667 15H11.6667V15V15V5V5V5H10V6.66667C10 6.90278 9.92014 7.10069 9.76042 7.26042C9.60069 7.42014 9.40278 7.5 9.16667 7.5C8.93056 7.5 8.73264 7.42014 8.57292 7.26042C8.41319 7.42014 8.33333 6.90278 8.33333 6.66667V5H5V6.66667C5 6.90278 4.92014 7.10069 4.76042 7.26042C4.60069 7.42014 4.16667 7.5 4.16667 7.5C3.93056 7.5 3.73264 7.42014 3.57292 7.26042C3.41319 7.10069 3.33333 6.90278 3.33333 6.66667V5H1.66667V5V5V15V15V15V15M5 3.33333H8.33333V3.33333C8.33333 2.875 8.17014 2.48264 7.84375 2.15625C7.51736 1.82986 7.125 1.66667 6.66667 1.66667C6.20833 1.66667 5.81597 1.82986 5.48958 2.15625C5.16319 2.48264 5 2.875 5 3.33333V3.33333V3.33333M1.66667 15V15V15V15V5V5V5V5V5V5V15V15V15V15" fill="white"/>

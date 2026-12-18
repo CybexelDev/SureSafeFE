@@ -29,8 +29,9 @@ const rateOf = (product) =>
 const gstOn = (amount, rate) =>
   Math.round((amount * rate) / 100);
 
+// Compact LG layout, original XL layout
 const COLS =
-  "md:grid-cols-[80px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_64px]";
+  "md:grid-cols-[72px_minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_48px] xl:grid-cols-[80px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_64px]";
 
 export default function EnquiryCart() {
   const {
@@ -122,22 +123,17 @@ export default function EnquiryCart() {
 
       await changeCartQty(product, delta);
 
-      // Remove from local Enquiry Cart if quantity
-      // goes below the minimum allowed quantity
       if (newQty < minimum) {
         setItems((prev) =>
           prev.filter(
             (item) =>
-              String(item.product.id) !==
-              String(product.id)
+              String(item.product.id) !== String(product.id)
           )
         );
       } else {
-        // Update displayed quantity
         setItems((prev) =>
           prev.map((item) =>
-            String(item.product.id) ===
-            String(product.id)
+            String(item.product.id) === String(product.id)
               ? { ...item, qty: newQty }
               : item
           )
@@ -159,15 +155,12 @@ export default function EnquiryCart() {
       setUpdatingId(product.id);
       setError("");
 
-      // Context handles backend API and shared cart state
       await removeCartItemFromContext(product.id);
 
-      // Update Enquiry Cart UI immediately
       setItems((prev) =>
         prev.filter(
           (item) =>
-            String(item.product.id) !==
-            String(product.id)
+            String(item.product.id) !== String(product.id)
         )
       );
     } catch (err) {
@@ -187,7 +180,6 @@ export default function EnquiryCart() {
 
       await clearContextCart();
 
-      // Update Enquiry Cart UI
       setItems([]);
     } catch (err) {
       setError(
@@ -241,7 +233,7 @@ export default function EnquiryCart() {
     <>
       <main className="inter min-h-screen bg-[#F9F9FF] pb-12">
         <div className="bg-[#F5F2FF] pb-0">
-          <div className="mx-auto p-4 sm:p-6 lg:p-10">
+          <div className="mx-auto p-4 sm:p-6 lg:p-10 ">
             <nav className="flex inter font-[600] text-[12px] leading-[16px] tracking-[0.24px] items-center gap-[2px] text-[#4B4450]">
               <Link to="/" className="hover:text-[#4B0082]">
                 Home
@@ -290,7 +282,7 @@ export default function EnquiryCart() {
           </div>
         </div>
 
-        <div className="mx-auto px-4 pt-6 sm:px-6 lg:px-10">
+        <div className="mx-auto px-4 pt-6 sm:px-6 lg:px-8 xl:px-10">
           {error && (
             <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
               {error}
@@ -326,17 +318,20 @@ export default function EnquiryCart() {
               </Link>
             </div>
           ) : (
-            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
               <section>
                 <div className="overflow-hidden rounded-xl bg-white shadow-sm">
+                  {/* Table Header */}
                   <div
-                    className={`hidden gap-3 bg-[#F1EBFF] px-6 py-4 text-[10px] font-[700] uppercase tracking-wide text-[#34005F] md:grid ${COLS}`}
+                    className={`hidden gap-2 bg-[#F1EBFF] px-3 py-4 text-[10px] font-[700] uppercase tracking-wide text-[#34005F] md:grid xl:gap-3 xl:px-6 xl:text-[12px] ${COLS}`}
                   >
                     <span>Product</span>
                     <span>Product Name</span>
                     <span>Product Code</span>
                     <span className="text-center">Quantity</span>
-                    <span className="text-center">Unit Price &amp; Total</span>
+                    <span className="text-center">
+                      Unit Price &amp; Total
+                    </span>
                     <span className="text-center">Remove</span>
                   </div>
 
@@ -351,8 +346,9 @@ export default function EnquiryCart() {
                     return (
                       <article
                         key={product.id}
-                        className={`grid grid-cols-[72px_minmax(0,1fr)] items-center gap-3 border-b border-[#F1EBFF] px-4 py-5 last:border-0 sm:px-6 ${COLS}`}
+                        className={`grid grid-cols-[72px_minmax(0,1fr)] items-center gap-2 lg:gap-2 xl:gap-3 border-b border-[#F1EBFF] px-3 py-5 last:border-0 sm:px-4 xl:px-6 ${COLS}`}
                       >
+                        {/* Product Image */}
                         <Link
                           to={`/productDetail/${product.id}`}
                           className="block h-[72px] w-[72px] shrink-0 rounded-xl bg-[#F1EBFF] p-2 md:h-[64px] md:w-[64px] md:p-1.5"
@@ -366,6 +362,7 @@ export default function EnquiryCart() {
                           </div>
                         </Link>
 
+                        {/* Product Details */}
                         <div className="min-w-0">
                           <Link
                             to={`/productDetail/${product.id}`}
@@ -400,23 +397,26 @@ export default function EnquiryCart() {
                           </div>
                         </div>
 
+                        {/* Product Code */}
                         <span className="hidden w-fit rounded bg-[#F1EBFF] px-2 py-1 text-[11px] font-[700] text-[#4B4450] md:block">
                           {product.sku}
                         </span>
 
+                        {/* Quantity, Price and Remove */}
                         <div className="col-span-full flex items-center justify-between gap-3 md:contents">
+                          {/* Quantity */}
                           <div className="flex items-center gap-1 rounded-lg bg-[#F6F3FF] p-1 md:mx-auto">
                             <button
                               type="button"
                               onClick={() => changeQty(product, -1)}
                               disabled={qty <= minimum || busy}
-                              className="grid h-8 w-8 place-items-center rounded-md bg-white shadow-sm disabled:opacity-40"
+                              className="grid h-6 w-6 place-items-center rounded-md bg-white shadow-sm disabled:opacity-40"
                               aria-label="Decrease quantity"
                             >
-                              <Minus size={13} />
+                              <Minus size={12} />
                             </button>
 
-                            <span className="w-10 text-center text-[14px] font-[700]">
+                            <span className="w-10 text-center text-[13px] font-[700]">
                               {qty}
                             </span>
 
@@ -424,13 +424,14 @@ export default function EnquiryCart() {
                               type="button"
                               onClick={() => changeQty(product, 1)}
                               disabled={busy}
-                              className="grid h-8 w-8 place-items-center rounded-md bg-white shadow-sm disabled:opacity-40"
+                              className="grid h-6 w-6 place-items-center rounded-md bg-white shadow-sm disabled:opacity-40"
                               aria-label="Increase quantity"
                             >
-                              <Plus size={13} />
+                              <Plus size={12} />
                             </button>
                           </div>
 
+                          {/* Price */}
                           <div className="text-right md:text-center">
                             <p className="text-[18px] font-[800] text-[#34005F]">
                               {inr(lineTotal)}
@@ -449,6 +450,7 @@ export default function EnquiryCart() {
                             </p>
                           </div>
 
+                          {/* Remove */}
                           <button
                             type="button"
                             onClick={() => removeFromCart(product)}
@@ -464,6 +466,7 @@ export default function EnquiryCart() {
                   })}
                 </div>
 
+                {/* Cart Actions */}
                 <div className="mt-4 flex flex-col gap-3 px-1 text-[14px] leading-5 text-[#4B4450] sm:flex-row sm:items-center sm:justify-between">
                   <p className="flex items-center gap-1">
                     <Info size={14} />
@@ -481,6 +484,7 @@ export default function EnquiryCart() {
                 </div>
               </section>
 
+              {/* Enquiry Summary */}
               <aside className="overflow-hidden rounded-xl bg-white shadow-sm lg:sticky lg:top-4">
                 <div className="flex items-center justify-between bg-[#4B1F7A] px-5 py-4 text-white">
                   <h2 className="text-[18px] font-[700]">

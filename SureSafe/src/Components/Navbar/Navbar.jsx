@@ -7,6 +7,7 @@ import {
 
 import { useCart } from "../../Context/CartContext";
 import { getAllCategories, getAllProducts } from "../../Api/userApi";
+import logo from '../../assets/suresafe-logo.png'
 
 /*
   MOBILE-ONLY CHANGES in this file use `max-md:` / `max-sm:` classes,
@@ -227,7 +228,7 @@ if (!ignore) setResults(byName.slice(0, 8));
   );
 
   // WhatsApp
-  const WHATSAPP_NUMBER = "919876543210";
+  const WHATSAPP_NUMBER = "917012517515";
 
   const WHATSAPP_MESSAGE = `Hello Sure Safe Team,
 
@@ -240,7 +241,7 @@ Looking forward to your response. Thank you!`;
   )}`;
 
   return (
-    <header className="relative top-0 z-50 bg-white shadow-sm">
+    <header className="relative top-0 z-50 sticky bg-white shadow-sm">
 
       {/* Top info bar */}
       <div className="bg-[#3b0764] text-[11px] text-white md:text-[11px] lg:text-[12px]">
@@ -281,33 +282,12 @@ Looking forward to your response. Thank you!`;
           {open ? <X /> : <Menu />}
         </button>
 
-        <Link to="/" className="flex min-w-0 items-center gap-3 max-sm:gap-2">
-          <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-[8px] bg-[#4a0d7d] sm:h-[44px] sm:w-[44px] max-sm:h-9 max-sm:w-9">
-
-            <svg
-              className="-mt-1 block h-[22px] w-[18px] sm:h-6 sm:w-5"
-              viewBox="0 0 18 22"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M8.66667 21.6667C6.15544 21.0347 4.08319 19.5925 2.44991 17.3401C0.816638 15.0877 0 12.5892 0 9.8448V3.25L8.66667 0L17.3333 3.25V9.8448C17.3333 12.5892 16.5167 15.0877 14.8834 17.3401C13.2501 19.5925 11.1779 21.0347 8.66667 21.6667V21.6667M8.66667 19.4413C10.561 18.838 12.1254 17.6376 13.36 15.8404C14.5945 14.0431 15.2118 12.0446 15.2118 9.8448V4.71025L8.66667 2.2547L2.12154 4.71025V9.8448C2.12154 12.0446 2.73881 14.0431 3.97336 15.8404C5.20791 17.6376 6.77234 18.838 8.66667 19.4413V19.4413"
-                fill="white"
-              />
-            </svg>
-
-            <svg
-              className="absolute bottom-1 right-1 block h-3 w-3 sm:h-3.5 sm:w-3.5"
-              viewBox="0 0 11 11"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M9.8125 10.5L6.42188 7.10938L7.48438 6.04688L10.875 9.4375L9.8125 10.5V10.5M1.4375 10.5L0.375 9.4375L4.5625 5.25L3.5625 4.25L2.96875 4.84375L2.15625 4.03125V5.125L1.75 5.53125L0 3.78125L0.40625 3.375H1.5L0.9375 2.79688L3.1875 0.546875C3.36458 0.369792 3.5651 0.234375 3.78906 0.140625C4.01302 0.046875 4.25 0 4.5 0C4.75 0 4.98698 0.046875 5.21094 0.140625C5.4349 0.234375 5.63542 0.369792 5.8125 0.546875L4.45312 1.89062L5.1875 2.625L4.625 3.1875L5.625 4.1875L6.92188 2.89062C6.86979 2.75521 6.82812 2.61979 6.79688 2.48438C6.76562 2.34896 6.75 2.20833 6.75 2.0625C6.75 1.48958 6.95052 1.0026 7.35156 0.601562C7.7526 0.200521 8.23958 0 8.8125 0C8.95833 0 9.09896 0.015625 9.23438 0.046875C9.36979 0.078125 9.50521 0.119792 9.64062 0.171875L8.28125 1.53125L9.34375 2.59375L10.7031 1.23438C10.7656 1.35938 10.8099 1.49219 10.8359 1.63281C10.862 1.77344 10.875 1.91667 10.875 2.0625C10.875 2.63542 10.6745 3.11979 10.2734 3.51562C9.8724 3.91146 9.38542 4.10938 8.8125 4.10938C8.66667 4.10938 8.52604 4.09635 8.39062 4.07031C8.25521 4.04427 8.11979 4 7.98438 3.9375L1.4375 10.5V10.5"
-                fill="#FFD400"
-              />
-            </svg>
-          </span>
+        <Link to="/" className="flex min-w-0 items-center gap-2 max-sm:gap-2">
+         <img
+  src={logo}
+  alt="SureSafe Logo"
+  className="h-11 w-11 shrink-0 rounded-[8px] object-contain sm:h-[44px] sm:w-[44px] max-sm:h-9 max-sm:w-9"
+/>
 
           <span className="jakarta">
             <span className="block text-[16px] font-[800] tracking-[-0.6px] leading-[24px] text-[#4B0082] sm:text-[24px] max-sm:text-[15px]">

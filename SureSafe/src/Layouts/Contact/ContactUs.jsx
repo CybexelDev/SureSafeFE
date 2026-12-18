@@ -8,12 +8,16 @@ import api from "../../Api/axiosInstance";
 
 // import api from "../../Api/userApi";
 
-const PHONE = "+91 94470 00000";
-const MAPS_QUERY = "Aroor Industrial Development Plot, NH 66 Bypass, Kochi, Kerala 688534";
-const DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(MAPS_QUERY)}`;
-const MAP_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent("Aroor, Kochi, Kerala")}&z=11&output=embed`;
+const PHONE = "+91 70125 17515";
 
-const lavender = "bg-[#E9E6F5]";
+const MAPS_QUERY =
+  "Sure Safe, Companypadi, Chirakkal, Wandoor, Naduvath, Kerala 676542";
+const DIRECTIONS_URL =
+  "https://www.google.com/maps/dir/?api=1&destination=11.2384863,76.205786";
+const MAP_EMBED_URL =
+  "https://maps.google.com/maps?q=Sure%20Safe%2C%20Companypadi%2C%20Chirakkal%2C%20Wandoor%2C%20Naduvath%2C%20Kerala%20676542&z=16&output=embed";
+
+  const lavender = "bg-[#E9E6F5]";
 const cream = "bg-[#FFDF9480]";
 
 const cards = [
@@ -28,7 +32,7 @@ const cards = [
     sub: "Mon – Sat: 8:30 AM – 7:30 PM",
     cta: "Call Now",
     CtaIcon: ArrowRight,
-    href: "tel:+919447000000",
+    href: "tel:+917012517515",
   },
   {
     icon: <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -41,7 +45,7 @@ const cards = [
     sub: "Instant RFQ catalogs & bulk estimates.",
     cta: "Open Chat",
     CtaIcon: ExternalLink,
-    href: "https://wa.me/919447000000",
+    href: "https://wa.me/917012517515",
     ctaClass: "text-[#765B00]",
     external: true,
   },
@@ -56,7 +60,7 @@ const cards = [
     sub: "Tender filings & official RFQs.",
     cta: "Write Email",
     CtaIcon: ArrowRight,
-    href: "mailto:info@suresafe.com",
+    href: "mailto:Suresafe29@gmail.com",
   },
   {
     icon: <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -66,7 +70,7 @@ const cards = [
     title: "Visit Us",
     main: "Experience Center",
     mainClass: "text-[16px] text-[#1c1b22]",
-    sub: "Aroor Industrial Bypass, Kochi, Kerala",
+   sub: "Companyppadi, Kattumunda, Wandoor, Malappuram, Kerala",
     cta: "View on Map",
     CtaIcon: ArrowDown,
     href: "#location",
@@ -351,8 +355,9 @@ export default function ContactUs() {
               </svg>
 
               <p className="max-w-[448px] text-[14px] leading-5">
-                <strong>Strategically Connected:</strong> Direct access via NH 66 bypass, 15 mins from Kochi Port.
-              </p>
+  <strong>Strategically Connected:</strong> Companypadi, Chirakkal,
+  Wandoor, Naduvath, Kerala 676542.
+</p>
             </div>
 
             <a
@@ -376,7 +381,7 @@ export default function ContactUs() {
 
             <div>
               <h3 className="text-[20px] font-bold leading-7 text-[#32005f] max-sm:text-[18px] max-sm:leading-6">
-                SURE SAFE Kochi Facility
+                SURE SAFE Facility
               </h3>
 
               <p className="text-[14px] leading-5 text-[#4B4450]">
@@ -392,7 +397,7 @@ export default function ContactUs() {
               </svg>}
               title="Address"
             >
-              Plot No. 14, Industrial Development Plot, Aroor, NH 66 Bypass, Kochi, Kerala – 688534
+            Companyppadi, Kattumunda, Wandoor, Malappuram, Kerala – 679328
             </InfoRow>
 
             <InfoRow
@@ -411,7 +416,7 @@ export default function ContactUs() {
               </svg>}
               title="Contact"
             >
-              {PHONE} / support@suresafe.in
+              {PHONE} / Suresafe29@gmail.com
             </InfoRow>
           </div>
 

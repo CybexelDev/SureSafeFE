@@ -151,9 +151,9 @@ export default function ShopSections({ onAddToCart }) {
           src={category.img}
           alt={category.name}
           loading="lazy"
-          className="aspect-[4/3] w-full rounded-[6px] bg-gray-100 object-cover"
+          className="aspect-[4/3] w-full rounded-[6px] bg-gray-100 object-contain"
         />
-        <p className="jakarta mt-5 pb-1 text-center text-[13px] font-[700] leading-[16.25px] text-[#4B0082] sm:mt-8">
+        <p className="jakarta mt-5 pb-1 text-center text-[13px] font-[700] leading-[16.25px] text-[#4B0082] sm:mt-7">
           {category.name}
         </p>
       </Link>
@@ -289,17 +289,19 @@ export default function ShopSections({ onAddToCart }) {
                   className="flex flex-col rounded-[8px] border border-[#E5E7EB] bg-white p-3 shadow-sm transition hover:shadow-md"
                 >
                   <div className="relative">
-                    <img
-                      src={p.img}
-                      alt={p.name}
-                      loading="lazy"
-                      className="aspect-[3/2] w-full rounded-md bg-gray-100 object-cover"
-                    />
-                  </div>
+  <Link to={`/productDetail/${p.id}`} className="block">
+    <img
+      src={p.img}
+      alt={p.name}
+      loading="lazy"
+      className="aspect-[3/2] w-full cursor-pointer rounded-md bg-gray-100 object-cover"
+    />
 
-                  <h3 className="mt-3 text-center text-[13px] font-[700] leading-[19.5px] text-[#1F2937]">
-                    {p.name}
-                  </h3>
+    <h3 className="mt-3 text-center text-[13px] font-[700] leading-[19.5px] text-[#1F2937]">
+      {p.name}
+    </h3>
+  </Link>
+</div>
 
                   <p className="mt-1 text-center text-[15px] font-[800] text-[#4B0082]">
                     ₹{Number(p.price ?? 0).toLocaleString("en-IN")}

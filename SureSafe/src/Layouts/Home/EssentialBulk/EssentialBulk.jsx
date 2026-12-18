@@ -9,7 +9,7 @@ import bulkbg from "../../../assets/home/bulkbg.jpg";
 import { Link } from "react-router-dom";
 
 /* WhatsApp: country code + number, digits only (no +, spaces or dashes) */
-const WHATSAPP_NUMBER = "919876543210";
+const WHATSAPP_NUMBER = "917012517515";
 
 const WHATSAPP_MESSAGE = `Hello Sure Safe Team,
 

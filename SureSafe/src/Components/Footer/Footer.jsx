@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getAllCategories } from "../../Api/userApi";
+import logo from '../../assets/suresafe-logo.png'
+
 
 const trust = [
   { icon: <svg width="19" height="24" viewBox="0 0 19 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -42,13 +44,15 @@ const customerCare = {
 export default function Footer() {
   const [categories, setCategories] = useState([]);
 
+  const navigate = useNavigate()
+
   useEffect(() => {
     const fetchCategories = async () => {
       try {
         const res = await getAllCategories();
         const body = res?.data ?? res;
         const list = Array.isArray(body) ? body : body?.categories ?? body?.data ?? [];
-        setCategories(list.slice(0, 7)); // use 6 if you want only six
+        setCategories(list.slice(0, 6)); // use 6 if you want only six
       } catch (error) {
         console.error("Failed to load footer categories:", error);
       }
@@ -63,7 +67,7 @@ export default function Footer() {
       title: "Core Categories",
       items: categories.map((cat) => ({
         name: cat.name || cat.categoryName,
-        path: `/shop?category=${cat._id || cat.id}`,
+path: `/shop/${cat.name?.toLowerCase().trim().replace(/\s+/g, "-")}`,
       })),
     },
     customerCare,
@@ -95,25 +99,25 @@ export default function Footer() {
           </div>
 
           {/* Logo */}
-          <div className="col-span-2 flex items-center gap-3 md:col-span-4 lg:col-span-1">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[8px] border border-white/20 bg-white/10">
-              <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M16.4 18.025L10.925 12.55L13.025 10.45L18.5 15.925L16.4 18.025V18.025M2.6 18.025L0.5 15.925L7.4 9.025L5.7 7.325L5 8.025L3.725 6.75V8.8L3.025 9.5L0 6.475L0.7 5.775H2.75L1.5 4.525L5.05 0.975C5.38333 0.641667 5.74167 0.4 6.125 0.25C6.50833 0.1 6.9 0.025 7.3 0.025C7.7 0.025 8.09167 0.1 8.475 0.25C8.85833 0.4 9.21667 0.641667 9.55 0.975L7.25 3.275L8.5 4.525L7.8 5.225L9.5 6.925L11.75 4.675C11.6833 4.49167 11.6292 4.3 11.5875 4.1C11.5458 3.9 11.525 3.7 11.525 3.5C11.525 2.51667 11.8625 1.6875 12.5375 1.0125C13.2125 0.3375 14.0417 0 15.025 0C15.275 0 15.5125 0.025 15.7375 0.075C15.9625 0.125 16.1917 0.2 16.425 0.3L13.95 2.775L15.75 4.575L18.225 2.1C18.3417 2.33333 18.4208 2.5625 18.4625 2.7875C18.5042 3.0125 18.525 3.25 18.525 3.5C18.525 4.48333 18.1875 5.3125 17.5125 5.9875C16.8375 6.6625 16.0083 7 15.025 7C14.825 7 14.625 6.98333 14.425 6.95C14.225 6.91667 14.0333 6.85833 13.85 6.775L2.6 18.025V18.025"
-                  fill="#FFD400"
-                />
-              </svg>
-            </span>
+         <div
+  onClick={() => navigate("/")}
+  className="col-span-2 flex cursor-pointer items-center gap-3 md:col-span-4 lg:col-span-1"
+>
+  <img
+    src={logo}
+    alt="SureSafe Logo"
+    className="h-10 w-10 shrink-0 rounded-[8px]  object-contain"
+  />
 
-            <span>
-              <span className="block text-[18px] leading-[18px] tracking-[-0.45px] font-extrabold">
-                SURE SAFE
-              </span>
-              <span className="block mt-1 max-w-[92px] text-[10px] tracking-[0.5px] leading-[10px] text-[#E9D5FF] font-[500] uppercase">
-                Safety Equipment &amp;<br />Tools
-              </span>
-            </span>
-          </div>
+  <span>
+    <span className="block text-[18px] leading-[18px] tracking-[-0.45px] font-extrabold">
+      SURE SAFE
+    </span>
+    <span className="block mt-1 max-w-[92px] text-[10px] tracking-[0.5px] leading-[10px] text-[#E9D5FF] font-[500] uppercase">
+      Safety Equipment &amp;<br />Tools
+    </span>
+  </span>
+</div>
         </div>
       </div>
 
@@ -122,14 +126,17 @@ export default function Footer() {
 
         {/* Brand */}
         <div className="min-w-0">
-          <div className="flex items-center gap-[10px] text-[20px] font-[800] leading-[30px] tracking-[-0.5px]">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[4px] bg-[#4B0082] border border-[#C084FC]">
-              <svg width="15" height="18" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M7.24167 17.9667C5.14861 17.4472 3.4184 16.2542 2.05104 14.3877C0.683681 12.5212 0 10.4486 0 8.16979V2.75L7.24167 0L14.4833 2.75V8.16979C14.4833 10.4486 13.7997 12.5212 12.4323 14.3877C11.0649 16.2542 9.33472 17.4472 7.24167 17.9667V17.9667M7.24167 16.1448C8.83056 15.6464 10.1444 14.6495 11.1833 13.1542C12.2222 11.6589 12.7417 9.9974 12.7417 8.16979V3.94167L7.24167 1.85625L1.74167 3.94167V8.16979C1.74167 9.9974 2.26111 11.6589 3.3 13.1542C4.33889 14.6495 5.65278 15.6464 7.24167 16.1448Z" fill="#FFD400" />
-              </svg>
-            </span>
-            SURE SAFE
-          </div>
+          <div
+  onClick={() => navigate("/")}
+  className="flex cursor-pointer items-center gap-[10px] text-[20px] font-[800] leading-[30px] tracking-[-0.5px]"
+>
+  <img
+    src={logo}
+    alt="SureSafe Logo"
+    className="h-9 w-9 shrink-0 rounded-[4px]  object-contain"
+  />
+  SURE SAFE
+</div>
 
           <p className="mt-3 font-[600] text-[20px] leading-[30px] caveat text-[#FDE047]">Work Safe... Live Safe...</p>
 
@@ -170,15 +177,15 @@ export default function Footer() {
           <ul className="mt-4 space-y-3 text-[13px] leading-[19.5px] font-[400] text-[#E9D5FF]">
             <li className="flex min-w-0 gap-3">
               <MapPin size={16} className="mt-0.5 shrink-0 text-[#ffd400]" />
-              <span className="min-w-0 break-words">NH 66 Bypass, Near Metro Pillar 384, Edappally, Kochi, Kerala 682024</span>
+              <span className="min-w-0 break-words">Companyppadi, Kattumunda, Wandoor, Malappuram, Kerala – 679328</span>
             </li>
             <li className="flex min-w-0 gap-3">
               <Phone size={16} className="mt-0.5 shrink-0 text-[#ffd400]" />
-              <span className="min-w-0 break-words">+91 (0484) 280 4499 / 98470 00000</span>
+              <span className="min-w-0 break-words">+91 7012517515</span>
             </li>
             <li className="flex min-w-0 gap-3">
               <Mail size={16} className="mt-0.5 shrink-0 text-[#ffd400]" />
-              <span className="min-w-0 break-all">rfq@suresafekerala.com</span>
+              <span className="min-w-0 break-all">Suresafe29@gmail.com</span>
             </li>
             <li className="flex min-w-0 gap-3">
               <Clock size={16} className="mt-0.5 shrink-0 text-[#ffd400]" />
@@ -203,7 +210,7 @@ export default function Footer() {
             © 2026 SURE SAFE - Safety Equipment & Tools. All Rights Reserved. Pure Enquiry & B2B Catalogue Platform. No online card transactions required.
           </p>
           <p className="shrink-0 text-[10px] sm:text-xs">
-            Cochin • Calicut • Trivandrum • Kannur
+           Wandoor, Malappuram
           </p>
         </div>
       </div>

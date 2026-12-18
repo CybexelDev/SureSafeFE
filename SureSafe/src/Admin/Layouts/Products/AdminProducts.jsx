@@ -27,7 +27,7 @@ const FONT =
 
 const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
-const MIN_IMAGES = 3;
+const MIN_IMAGES = 1;
 const MAX_IMAGES = 3;
 const MAX_IMAGE_MB = 5;
 

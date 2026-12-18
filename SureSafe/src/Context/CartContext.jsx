@@ -20,7 +20,7 @@ import {
 const CartContext = createContext();
 
 // Smallest quantity allowed for a product
-export const minQty = (p) => Math.max(10, Number(p.moq) || 0);
+export const minQty = (p) => Math.max(1, Number(p?.moq) || 1);
 
 // Safe localStorage read
 const read = (key, fallback) => {
@@ -107,38 +107,42 @@ export function CartProvider({ children }) {
   }, [cart, seen]);
 
   // Add product
-  const addToCart = async (product) => {
-    const productId = String(product.id || product._id || "");
-    const quantity = minQty(product);
+const addToCart = async (product, selectedQty = minQty(product)) => {
+  const productId = String(product.id || product._id || "");
 
-    if (!productId) {
-      throw new Error("Product ID is missing");
-    }
+  const quantity = Math.max(
+    minQty(product),
+    Number(selectedQty) || minQty(product)
+  );
 
-    try {
-      const backendCart = await addCartItemApi(
-        productId,
-        quantity
-      );
+  if (!productId) {
+    throw new Error("Product ID is missing");
+  }
 
-      setCart((currentCart) => {
-        const fallback = {
-          ...currentCart,
-          [productId]: quantity,
-        };
+  try {
+    const backendCart = await addCartItemApi(
+      productId,
+      quantity
+    );
 
-        return mapCartToState(backendCart, fallback);
-      });
+    setCart((currentCart) => {
+      const fallback = {
+        ...currentCart,
+        [productId]: quantity,
+      };
 
-      // Mark this product as unseen again
-      setSeen((prev) =>
-        prev.filter((id) => String(id) !== productId)
-      );
-    } catch (error) {
-      console.error("Add to cart API error:", error);
-      throw error;
-    }
-  };
+      return mapCartToState(backendCart, fallback);
+    });
+
+    setSeen((prev) =>
+      prev.filter((id) => String(id) !== productId)
+    );
+
+  } catch (error) {
+    console.error("Add to cart API error:", error);
+    throw error;
+  }
+};
 
   // Increase or decrease product quantity
   const changeQty = async (product, delta) => {
